@@ -1,0 +1,4124 @@
+[
+  {
+    "id": "Cardoso",
+    "name": "Cardoso",
+    "maxHp": 40,
+    "armor": 0,
+    "block": 0,
+    "isBoss": true,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "",
+    "specialDescription": "Shuffle 4x #card(ToxicBlood) into the deck at the start of the dungeon. If you hold #card(ToxicBlood), Cardoso will no longer restore health when attacking",
+    "quote": "",
+    "attacks": [
+      {
+        "name": "Drain",
+        "damage": 4,
+        "healing": 3,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Healing",
+            "value": 3,
+            "damage": 0,
+            "armor": 0,
+            "healing": 3,
+            "selfDamage": 0,
+            "description": "Heal - Monster restores 3 health"
+          },
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Drain",
+        "damage": 4,
+        "healing": 3,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Healing",
+            "value": 3,
+            "damage": 0,
+            "armor": 0,
+            "healing": 3,
+            "selfDamage": 0,
+            "description": "Heal - Monster restores 3 health"
+          },
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Slumber",
+        "damage": 0,
+        "healing": 6,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Healing",
+            "value": 6,
+            "damage": 0,
+            "armor": 0,
+            "healing": 6,
+            "selfDamage": 0,
+            "description": "Heal - Monster restores 6 health"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Knave",
+    "name": "Wasteland Thug",
+    "maxHp": 9,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "",
+    "specialDescription": "Applies #wound to vulnerable enemies to weaken them, before striking with deadly poison!",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Ravage",
+        "damage": 0,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": true,
+        "isWounding": true,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Debuff",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Wound - Wounded heroes can only equip one tile at a time"
+          },
+          {
+            "type": "Poison",
+            "value": 3,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Poison - Inflict #poison"
+          }
+        ]
+      },
+      {
+        "name": "Stab",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": true,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          },
+          {
+            "type": "Poison",
+            "value": 2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Poison - Inflict #poison"
+          }
+        ]
+      },
+      {
+        "name": "Stab",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": true,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          },
+          {
+            "type": "Poison",
+            "value": 2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Poison - Inflict #poison"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Itchitah",
+    "name": "Itchitah",
+    "maxHp": 60,
+    "armor": 0,
+    "block": 0,
+    "isBoss": true,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "She's the Chief Electromancer at Glowtech.  As the story goes, she's the one that created the first Automaton.",
+    "specialDescription": "At the start of the dungeon shuffle 'Perfect Storm' into the dungeon deck.",
+    "quote": "\"There's nothing that technology can't solve!\"",
+    "attacks": [
+      {
+        "name": "Power Surge",
+        "damage": 6,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": -4,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 6,
+            "damage": 6,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 6 damage"
+          },
+          {
+            "type": "SelfDamage",
+            "value": -4,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": -4,
+            "description": "Self Damage - Monster damages self by -4"
+          }
+        ]
+      },
+      {
+        "name": "Power Surge",
+        "damage": 6,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": -4,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 6,
+            "damage": 6,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 6 damage"
+          },
+          {
+            "type": "SelfDamage",
+            "value": -4,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": -4,
+            "description": "Self Damage - Monster damages self by -4"
+          }
+        ]
+      },
+      {
+        "name": "Electrify",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": true,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          },
+          {
+            "type": "Debuff",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Disarm - Can't equip weapons for 1 turn"
+          }
+        ]
+      },
+      {
+        "name": "Jolt",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": true,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          },
+          {
+            "type": "Quick",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Blitz - Monster attacks first"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Elmer",
+    "name": "Elmer",
+    "maxHp": 90,
+    "armor": 0,
+    "block": 0,
+    "isBoss": true,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "Elmer takes double damage while #stunned.  When you defeat another Treant, Elmer takes 5 damage",
+    "quote": "\"We are the forest; we are immortal.  Rise, brothers!\"",
+    "attacks": [
+      {
+        "name": "Bash",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Bash",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Regenerate",
+        "damage": 0,
+        "healing": 4,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Healing",
+            "value": 4,
+            "damage": 0,
+            "armor": 0,
+            "healing": 4,
+            "selfDamage": 0,
+            "description": "Heal - Monster restores 4 health"
+          }
+        ]
+      },
+      {
+        "name": "Flail",
+        "damage": 8,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Bash",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Treant",
+    "name": "Treant",
+    "maxHp": 6,
+    "armor": 12,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "At the end of this enemy's turn, if it has 0 armor, destroy it",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Bash",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Smash",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RoyalGuard",
+    "name": "Town Guard",
+    "maxHp": 2,
+    "armor": 4,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "No fighting!  Can't equip melee weapons while this enemy is on the board",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Hack",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RoyalGuardElite",
+    "name": "Royal Guard",
+    "maxHp": 4,
+    "armor": 8,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "Back off!  This enemy prevents you from attacking enemies in the same row, until defeated.",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Mighty Swing",
+        "damage": 5,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          }
+        ]
+      },
+      {
+        "name": "Mighty Swing",
+        "damage": 5,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          }
+        ]
+      },
+      {
+        "name": "Stand Down!",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": true,
+        "details": [
+          {
+            "type": "Debuff",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Disarm - Can't equip weapons for 1 turn"
+          },
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Jackal",
+    "name": "Jackal",
+    "maxHp": 6,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "This enemy starts with stealth, preventing you from targeting it until you attack in battle",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Cheap Shot",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": true,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          },
+          {
+            "type": "Debuff",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Disarm - Can't equip weapons for 1 turn"
+          }
+        ]
+      },
+      {
+        "name": "Frenzy",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "JackalVagabond",
+    "name": "Vagabond",
+    "maxHp": 10,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "This enemy doesn't have any special powers or effects",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Pounce",
+        "damage": 6,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": true,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 6,
+            "damage": 6,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 6 damage"
+          },
+          {
+            "type": "Debuff",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Disarm - Can't equip weapons for 1 turn"
+          }
+        ]
+      },
+      {
+        "name": "Tackle",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": true,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Quick",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Blitz - Monster attacks first"
+          },
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Stab",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Stab",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "JackalAssassin",
+    "name": "Assassin",
+    "maxHp": 12,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "This enemy starts with stealth, preventing you from targeting it until you attack in battle",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Slay",
+        "damage": 5,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": true,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          },
+          {
+            "type": "Quick",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Blitz - Monster attacks first"
+          }
+        ]
+      },
+      {
+        "name": "Pierce",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Piercing",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Pierce - Attack ignores #block"
+          },
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Ravage",
+        "damage": 6,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Skeleton",
+    "name": "Skeleton",
+    "maxHp": 6,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Not the most original enemy, but y'know - ya gotta have em",
+    "specialDescription": "This enemy doesn't have any special powers or effects",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Hack",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Slash",
+        "damage": 1,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 1,
+            "damage": 1,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 1 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AncientSkeleton",
+    "name": "Ancient Skeleton",
+    "maxHp": 6,
+    "armor": 2,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Don't let his beard fool you - this ancient bone dude will beat you up",
+    "specialDescription": "This well-armored and fashionable dude starts battle with 2 armor",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Hack",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Slash",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Cleric",
+    "name": "Druid",
+    "maxHp": 10,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Even monsters need healing from time to time",
+    "specialDescription": "When added to the dungeon, this enemy buffs a random enemy with in the same column +3 armor",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Bash",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Bash",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Bash",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Shield",
+        "damage": 0,
+        "healing": 0,
+        "armor": 4,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Armor",
+            "value": 4,
+            "damage": 0,
+            "armor": 4,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 4 #block"
+          }
+        ]
+      },
+      {
+        "name": "Big Heal",
+        "damage": 0,
+        "healing": 4,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Healing",
+            "value": 4,
+            "damage": 0,
+            "armor": 0,
+            "healing": 4,
+            "selfDamage": 0,
+            "description": "Heal - Monster restores 4 health"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SkeletonKing",
+    "name": "Calacas",
+    "maxHp": 20,
+    "armor": 0,
+    "block": 0,
+    "isBoss": true,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Calacas is the Lord of the Skeletons!",
+    "specialDescription": "Calacas gains 1 armor whenever you slay another enemy in this dungeon",
+    "quote": "\"You were foolish to enter the Boneyard.  Behold, your final resting place!\"",
+    "attacks": [
+      {
+        "name": "Slumber",
+        "damage": 0,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": true,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Noop",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Wait - Monster is waiting one turn to rest"
+          }
+        ]
+      },
+      {
+        "name": "Hack",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Slash",
+        "damage": 5,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          }
+        ]
+      },
+      {
+        "name": "Hack",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Slash",
+        "damage": 5,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PirateGirl",
+    "name": "Scalywag",
+    "maxHp": 14,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "When you defeat this enemy, shuffle a #card(PirateLockbox) into the deck",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Constrict",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": true,
+        "details": [
+          {
+            "type": "Debuff",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Disarm - Can't equip weapons for 1 turn"
+          },
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Constrict",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": true,
+        "details": [
+          {
+            "type": "Debuff",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Disarm - Can't equip weapons for 1 turn"
+          },
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Crush",
+        "damage": 5,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TrashGolem",
+    "name": "Trash Golem",
+    "maxHp": 20,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "You know things have gotten really bad when even the trash is trying to kill you",
+    "specialDescription": "When you defeat this enemy, gain an additional +1 #gold and shuffle 2 random items into the deck",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Filth",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": true,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Poison",
+            "value": 2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Poison - Inflict #poison"
+          },
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Filth",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": true,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Poison",
+            "value": 2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Poison - Inflict #poison"
+          },
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Filth",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": true,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Poison",
+            "value": 2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Poison - Inflict #poison"
+          },
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      },
+      {
+        "name": "Rampage",
+        "damage": 7,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Peasant",
+    "name": "Peasant",
+    "maxHp": 6,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Placeholder text",
+    "specialDescription": "This enemy doesn't have any special powers or effects",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Poke",
+        "damage": 1,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Piercing",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Pierce - Attack ignores #block"
+          },
+          {
+            "type": "Damage",
+            "value": 1,
+            "damage": 1,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 1 damage"
+          }
+        ]
+      },
+      {
+        "name": "Pitchfork",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Biker",
+    "name": "Mutant Biker",
+    "maxHp": 10,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "You won't like him when he's angry!  After each round, his #attack-icon increases by 1.",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Bash",
+        "damage": 5,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          }
+        ]
+      },
+      {
+        "name": "Thrash",
+        "damage": 0,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": true,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Noop",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Wait - Monster is waiting one turn to rest"
+          }
+        ]
+      },
+      {
+        "name": "Bash",
+        "damage": 5,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Cococat",
+    "name": "Cococat",
+    "maxHp": 10,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "One of several demons that arrived after the meteor fell. Said to be a favorite pet of the Uberlich",
+    "specialDescription": "Acquiring a tile in the same row costs 2 #heart",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Ravage",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          },
+          {
+            "type": "Piercing",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Pierce - Attack ignores #block"
+          }
+        ]
+      },
+      {
+        "name": "Bite",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": true,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          },
+          {
+            "type": "Quick",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Blitz - Monster attacks first"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Gobloid",
+    "name": "Gobloid",
+    "maxHp": 4,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Gobloids live in the forest, among their own kind.  They hate everyone else.  If you enter their sacred lands, you'll hear loud screaming from the bushes before the gobloids attack you from all sides with knives!",
+    "specialDescription": "This enemy is quick - watch out for his #blitz attacks!",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Ambush",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": true,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Quick",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Blitz - Monster attacks first"
+          },
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Stab",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Stab",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "GobloidKnucklehead",
+    "name": "Buckethead",
+    "maxHp": 8,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "These gobloids are so dumb that they make everyone around them stupid",
+    "specialDescription": "When this enemy is defeated, put a copy of #card(Stupidity) into your inventory",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Tackle",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Stab",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 1,
+            "damage": 1,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 1 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 1,
+            "damage": 1,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 1 damage"
+          }
+        ]
+      },
+      {
+        "name": "Poke",
+        "damage": 1,
+        "healing": 0,
+        "armor": 1,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Armor",
+            "value": 1,
+            "damage": 0,
+            "armor": 1,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 1 #block"
+          },
+          {
+            "type": "Damage",
+            "value": 1,
+            "damage": 1,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 1 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "GobloidKing",
+    "name": "Goblord Waggu",
+    "maxHp": 18,
+    "armor": 0,
+    "block": 0,
+    "isBoss": true,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "He sits.  He stands.  He CRUSHES",
+    "specialDescription": "All Gobloids have +1 attack this dungeon.  Shuffle 3x #card(Tranquilizer) into the dungeon deck",
+    "quote": "\"w'AAAAAAgggu waaAAaaggu!!\"",
+    "attacks": [
+      {
+        "name": "Rampage",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Razor",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": -3,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "SelfDamage",
+            "value": -3,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": -3,
+            "description": "Self Damage - Monster damages self by -3"
+          }
+        ]
+      },
+      {
+        "name": "Bite",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": true,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Quick",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Blitz - Monster attacks first"
+          },
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Trickster",
+    "name": "Trickster",
+    "maxHp": 6,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "You'll never see it coming!  This enemy starts with stealth, preventing you from targeting it until you attack in battle",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Poison Dart",
+        "damage": 0,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": true,
+        "isPoisonous": true,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Poison",
+            "value": 2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Poison - Inflict #poison"
+          },
+          {
+            "type": "Quick",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Blitz - Monster attacks first"
+          }
+        ]
+      },
+      {
+        "name": "Blow Dart",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Blow Dart",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Automaton",
+    "name": "Nukr0mancer",
+    "maxHp": 4,
+    "armor": 4,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "This enemy doesn't have any special powers or effects",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Crackle",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Bolt",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          },
+          {
+            "type": "Piercing",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Pierce - Attack ignores #block"
+          }
+        ]
+      },
+      {
+        "name": "Crackle",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Self Destruct",
+        "damage": 8,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": -99,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 8,
+            "damage": 8,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 8 damage"
+          },
+          {
+            "type": "SelfDamage",
+            "value": -99,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": -99,
+            "description": "Self Damage - Monster damages self by -99"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AutomatonV2",
+    "name": "Nukr0mancer v2.0",
+    "maxHp": 6,
+    "armor": 6,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "This enemy doesn't have any special powers or effects",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Shields Up",
+        "damage": 0,
+        "healing": 0,
+        "armor": 4,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Armor",
+            "value": 4,
+            "damage": 0,
+            "armor": 4,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 4 #block"
+          }
+        ]
+      },
+      {
+        "name": "Laser Cannon",
+        "damage": 6,
+        "healing": 0,
+        "armor": 1,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 6,
+            "damage": 6,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 6 damage"
+          },
+          {
+            "type": "Armor",
+            "value": 1,
+            "damage": 0,
+            "armor": 1,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 1 #block"
+          }
+        ]
+      },
+      {
+        "name": "Crackle",
+        "damage": 6,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Shield",
+        "damage": 0,
+        "healing": 0,
+        "armor": 4,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Armor",
+            "value": 4,
+            "damage": 0,
+            "armor": 4,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 4 #block"
+          }
+        ]
+      },
+      {
+        "name": "Self Destruct",
+        "damage": 8,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": -99,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 8,
+            "damage": 8,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 8 damage"
+          },
+          {
+            "type": "SelfDamage",
+            "value": -99,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": -99,
+            "description": "Self Damage - Monster damages self by -99"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Swampalina",
+    "name": "Swampalina",
+    "maxHp": 40,
+    "armor": 0,
+    "block": 0,
+    "isBoss": true,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "In this dungeon, when enemies spawn, they deal #poison (1) to you. Globbers also gain an extra poison attack",
+    "quote": "\"Boil boil, toil and trouble!  Something something cauldron bubble!\"",
+    "attacks": [
+      {
+        "name": "Witch's Brew",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": true,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Poison",
+            "value": 2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Poison - Inflict #poison"
+          }
+        ]
+      },
+      {
+        "name": "Corrode",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Piercing",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Pierce - Attack ignores #block"
+          }
+        ]
+      },
+      {
+        "name": "Haunt",
+        "damage": 0,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": true,
+        "isWounding": false,
+        "isDisarm": true,
+        "details": [
+          {
+            "type": "Poison",
+            "value": 2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Poison - Inflict #poison"
+          },
+          {
+            "type": "Debuff",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Disarm - Can't equip weapons for 1 turn"
+          }
+        ]
+      },
+      {
+        "name": "Cackle",
+        "damage": 0,
+        "healing": 0,
+        "armor": 5,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Armor",
+            "value": 5,
+            "damage": 0,
+            "armor": 5,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 5 #block"
+          }
+        ]
+      },
+      {
+        "name": "Cackle",
+        "damage": 0,
+        "healing": 0,
+        "armor": 5,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Armor",
+            "value": 5,
+            "damage": 0,
+            "armor": 5,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 5 #block"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Uberlich",
+    "name": "Uberlich",
+    "maxHp": 70,
+    "armor": 0,
+    "block": 0,
+    "isBoss": true,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "When the dungeon begins, shuffle 6 copies of #card(Megaton) into the dungeon deck.",
+    "quote": "\"The meteor gave us these powers to use.  The weak became the strong; the strong became weak.  I will not allow you to change the course of history.\"",
+    "attacks": [
+      {
+        "name": "Doom!",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          },
+          {
+            "type": "Special",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Adds a copy of #card(Doom) to your hand"
+          }
+        ]
+      },
+      {
+        "name": "Doom!",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          },
+          {
+            "type": "Special",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Adds a copy of #card(Doom) to your hand"
+          }
+        ]
+      },
+      {
+        "name": "Meteorfall",
+        "damage": 10,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          }
+        ]
+      },
+      {
+        "name": "Shadowstorm",
+        "damage": 8,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 8,
+            "damage": 8,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 8 damage"
+          },
+          {
+            "type": "Special",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Adds a copy of #card(Doom) to your hand"
+          }
+        ]
+      },
+      {
+        "name": "Recharge",
+        "damage": 0,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": true,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Noop",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Wait - Monster is waiting one turn to rest"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Dragon",
+    "name": "Bartholomew",
+    "maxHp": 70,
+    "armor": 0,
+    "block": 0,
+    "isBoss": true,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Most dragons guard caverns full of treasure. Bartholomew prefers to give his treasure to charity",
+    "specialDescription": "When Bartholomew moves, deal 1 damage and #burn adjacent enemies.  When this tile reaches the bottom row, shuffle it back into the deck",
+    "quote": "\"Hey - what happened to my hand?\"",
+    "attacks": [
+      {
+        "name": "Tail Whip",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Claw",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Dragonbreath",
+        "damage": 5,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          },
+          {
+            "type": "Piercing",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Pierce - Attack ignores #block"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "GhostKing",
+    "name": "Ghost King",
+    "maxHp": 45,
+    "armor": 0,
+    "block": 0,
+    "isBoss": true,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "The Ghost King was once a kind and cool dude.  That was until he died - at which point he swore vegeance not just against his killer, but against all that opposed his iron will.",
+    "specialDescription": "In this dungeon, whenever you discard a tile, destroy the top card of the dungeon deck (Ghost King is immune from this effect).  Spooky!",
+    "quote": "\"My beard may be long, but my patience is not.  Leave now, or I will claim your spirit for the dead!\"",
+    "attacks": [
+      {
+        "name": "Reap",
+        "damage": 3,
+        "healing": 1,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Healing",
+            "value": 1,
+            "damage": 0,
+            "armor": 0,
+            "healing": 1,
+            "selfDamage": 0,
+            "description": "Heal - Monster restores 1 health"
+          }
+        ]
+      },
+      {
+        "name": "Reap",
+        "damage": 3,
+        "healing": 1,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Healing",
+            "value": 1,
+            "damage": 0,
+            "armor": 0,
+            "healing": 1,
+            "selfDamage": 0,
+            "description": "Heal - Monster restores 1 health"
+          }
+        ]
+      },
+      {
+        "name": "Execute",
+        "damage": 6,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 6,
+            "damage": 6,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 6 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Nukadog",
+    "name": "Snotwulf",
+    "maxHp": 4,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Placeholder text",
+    "specialDescription": "This enemy is quick - watch out for his #blitz attacks!",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Bite",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": true,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Quick",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Blitz - Monster attacks first"
+          },
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Pirate",
+    "name": "Swashbuckler",
+    "maxHp": 8,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Placeholder text",
+    "specialDescription": "This enemy doesn't have any special powers or effects",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Thrust",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Piercing",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Pierce - Attack ignores #block"
+          },
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Cheap Shot",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": true,
+        "details": [
+          {
+            "type": "Debuff",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Disarm - Can't equip weapons for 1 turn"
+          },
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Thrust",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Harpy",
+    "name": "Punk",
+    "maxHp": 8,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Placeholder text",
+    "specialDescription": "If this enemy reaches the bottom row, you take 2 damage.",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Dive",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Piercing",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Pierce - Attack ignores #block"
+          }
+        ]
+      },
+      {
+        "name": "Swoop",
+        "damage": 6,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "WindRunner",
+    "name": "Windrunner",
+    "maxHp": 12,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Placeholder text",
+    "specialDescription": "This enemy is flying!  You can't equip weapons until after this enemy attacks",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Dive",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": true,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          },
+          {
+            "type": "Quick",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Blitz - Monster attacks first"
+          }
+        ]
+      },
+      {
+        "name": "Ravage",
+        "damage": 5,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          }
+        ]
+      },
+      {
+        "name": "Ravage",
+        "damage": 1,
+        "healing": 0,
+        "armor": 5,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 1,
+            "damage": 1,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 1 damage"
+          },
+          {
+            "type": "Armor",
+            "value": 5,
+            "damage": 0,
+            "armor": 5,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 5 #block"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Cooltist",
+    "name": "Kooltist",
+    "maxHp": 8,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Acolyte of the Cult of the Nut - said to be a piece of the first Uberlich",
+    "specialDescription": "This enemy doesn't have any special powers or effects",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Shadowbolt",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": -2,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          },
+          {
+            "type": "SelfDamage",
+            "value": -2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": -2,
+            "description": "Self Damage - Monster damages self by -2"
+          }
+        ]
+      },
+      {
+        "name": "Shadowbolt",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": -2,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 4,
+            "damage": 4,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 4 damage"
+          },
+          {
+            "type": "SelfDamage",
+            "value": -2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": -2,
+            "description": "Self Damage - Monster damages self by -2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Zealnut",
+    "name": "Zealnut",
+    "maxHp": 14,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "This enemy doesn't have any special powers or effects",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Shadowbolt",
+        "damage": 8,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": -3,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 8,
+            "damage": 8,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 8 damage"
+          },
+          {
+            "type": "SelfDamage",
+            "value": -3,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": -3,
+            "description": "Self Damage - Monster damages self by -3"
+          }
+        ]
+      },
+      {
+        "name": "Life Tap",
+        "damage": 0,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": -3,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "SelfDamage",
+            "value": -3,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": -3,
+            "description": "Self Damage - Monster damages self by -3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Viking",
+    "name": "Nuke Viking",
+    "maxHp": 8,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "Can't equip armor against this enemy",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Thrust",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": true,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Quick",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Blitz - Monster attacks first"
+          }
+        ]
+      },
+      {
+        "name": "Ravage",
+        "damage": 4,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Rage Strike",
+        "damage": 6,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Bear",
+    "name": "Barbearian",
+    "maxHp": 8,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Might in brawn, but not so much in brain",
+    "specialDescription": "Watch out - after blocking on the first turn, this guy hits - HARD!",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Armor Up",
+        "damage": 0,
+        "healing": 0,
+        "armor": 4,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Armor",
+            "value": 4,
+            "damage": 0,
+            "armor": 4,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 4 #block"
+          }
+        ]
+      },
+      {
+        "name": "Clobber",
+        "damage": 5,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 5,
+            "damage": 5,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 5 damage"
+          }
+        ]
+      },
+      {
+        "name": "Poke",
+        "damage": 2,
+        "healing": 0,
+        "armor": 2,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Armor",
+            "value": 2,
+            "damage": 0,
+            "armor": 2,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 2 #block"
+          },
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Bramble",
+    "name": "Bramble",
+    "maxHp": 25,
+    "armor": 0,
+    "block": 0,
+    "isBoss": true,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "Bramble, king of the barbearians, is also a connoisseur of battle royales.  Adventurers come from all over the world to seek glory in his arena",
+    "specialDescription": "In Bramble's Arena, discarding tiles no longer heals, but enemies give +1 #gold when defeated",
+    "quote": "\"Step into my arena, champion!  Prove that you are worthy of a chicken dinner!\"",
+    "attacks": [
+      {
+        "name": "Bash",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Bash",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          }
+        ]
+      },
+      {
+        "name": "Taunt",
+        "damage": 0,
+        "healing": 0,
+        "armor": 3,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Armor",
+            "value": 3,
+            "damage": 0,
+            "armor": 3,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 3 #block"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Slime",
+    "name": "Globber",
+    "maxHp": 6,
+    "armor": 0,
+    "block": 0,
+    "isBoss": false,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "Well, this is awkward.  This enemy is immune to weapons.",
+    "quote": null,
+    "attacks": [
+      {
+        "name": "Slime",
+        "damage": 2,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          }
+        ]
+      },
+      {
+        "name": "Sludge",
+        "damage": 0,
+        "healing": 0,
+        "armor": 1,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": true,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Armor",
+            "value": 1,
+            "damage": 0,
+            "armor": 1,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 1 #block"
+          },
+          {
+            "type": "Poison",
+            "value": 2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Poison - Inflict #poison"
+          }
+        ]
+      },
+      {
+        "name": "Gloop",
+        "damage": 1,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 1,
+            "damage": 1,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 1 damage"
+          }
+        ]
+      },
+      {
+        "name": "Regenerate",
+        "damage": 0,
+        "healing": 2,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Healing",
+            "value": 2,
+            "damage": 0,
+            "armor": 0,
+            "healing": 2,
+            "selfDamage": 0,
+            "description": "Heal - Monster restores 2 health"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TheExile",
+    "name": "The Exile",
+    "maxHp": 40,
+    "armor": 0,
+    "block": 0,
+    "isBoss": true,
+    "isElite": false,
+    "isQuick": false,
+    "isOmittedFromEncyclopedia": false,
+    "description": "This is a placeholder until someone writes it!",
+    "specialDescription": "This enemy can't be targeted while other enemies are still on the board.  Cost to acquire tiles increased by 1",
+    "quote": "\"The wastelands are my home.  You must leave!\"",
+    "attacks": [
+      {
+        "name": "Thrust",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Piercing",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Pierce - Attack ignores #block"
+          }
+        ]
+      },
+      {
+        "name": "Poke",
+        "damage": 2,
+        "healing": 0,
+        "armor": 2,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": false,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 2,
+            "damage": 2,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 2 damage"
+          },
+          {
+            "type": "Armor",
+            "value": 2,
+            "damage": 0,
+            "armor": 2,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Defend - Monster gains 2 #block"
+          }
+        ]
+      },
+      {
+        "name": "Stab",
+        "damage": 3,
+        "healing": 0,
+        "armor": 0,
+        "selfDamage": 0,
+        "isNoop": false,
+        "isQuick": true,
+        "isPoisonous": false,
+        "isWounding": false,
+        "isDisarm": false,
+        "details": [
+          {
+            "type": "Damage",
+            "value": 3,
+            "damage": 3,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Damage - Deal 3 damage"
+          },
+          {
+            "type": "Quick",
+            "value": 0,
+            "damage": 0,
+            "armor": 0,
+            "healing": 0,
+            "selfDamage": 0,
+            "description": "Blitz - Monster attacks first"
+          }
+        ]
+      }
+    ]
+  }
+]

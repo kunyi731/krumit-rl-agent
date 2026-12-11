@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Large training artifacts, checkpoints, logs, backups
+checkpoints/
+logs/
+backups/
+downloads/
+decompiled/
+*.pt
+*.pkl
+
+# C# build outputs
+bridge/*/bin/
+bridge/*/obj/
+
+# macOS
+.DS_Store

@@ -1,0 +1,417 @@
+[
+  {
+    "id": "BrunoTutorial",
+    "name": "The Basics",
+    "description": null,
+    "tier": -1,
+    "isTutorialDungeon": true,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 3,
+    "monsters": {
+      "Skeleton": 1,
+      "ShortSword": 1,
+      "ChainMail": 1
+    }
+  },
+  {
+    "id": "DustyBasement",
+    "name": "The Dusty Basement",
+    "description": "It seems kind of familiar... kind of like the one you used to live in at your mom's house.",
+    "tier": 0,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 6,
+    "monsters": {
+      "Skeleton": 6
+    }
+  },
+  {
+    "id": "GoblinDen",
+    "name": "Filthy Gobloid Town",
+    "description": "\"I gotta say - gobloids have got to be the filthiest creatures on the planet. Not even their own mothers will talk to them\" - krumit",
+    "tier": 0,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 6,
+    "monsters": {
+      "Gobloid": 6
+    }
+  },
+  {
+    "id": "Anytown",
+    "name": "Some Little Farmtown",
+    "description": "It's so basic it could be pretty much anywhere",
+    "tier": 0,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 6,
+    "monsters": {
+      "Peasant": 5,
+      "RoyalGuard": 1
+    }
+  },
+  {
+    "id": "CultistHideout",
+    "name": "Underground Cult Meetup",
+    "description": "\"Ugh, all these new guys.  I was coming here before anyone even knew about it\" -Death Ma$ter K",
+    "tier": 1,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 8,
+    "monsters": {
+      "Skeleton": 4,
+      "Cooltist": 4
+    }
+  },
+  {
+    "id": "DankForest",
+    "name": "The Dank Forest",
+    "description": "Ah yes, the Dank Forest.  It's so dank here that it's hard to see even three feet in front of you.  Watch out for Barbearians!",
+    "tier": 1,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 7,
+    "monsters": {
+      "Bear": 1,
+      "Nukadog": 6
+    }
+  },
+  {
+    "id": "SlitheringSwamp",
+    "name": "Slithering Swamp",
+    "description": "Placeholder place description!",
+    "tier": 1,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 7,
+    "monsters": {
+      "Slime": 4,
+      "Trickster": 3
+    }
+  },
+  {
+    "id": "Boneyard",
+    "name": " The Boneyard",
+    "description": "The Boneyard is where all the bones of defeated adventurers end up.  Sometimes, those bones contain magical energy that reanimates into skeletons!",
+    "tier": 2,
+    "isTutorialDungeon": false,
+    "hasBoss": true,
+    "bossId": "SkeletonKing",
+    "totalCards": 10,
+    "monsters": {
+      "AncientSkeleton": 3,
+      "Skeleton": 6,
+      "SkeletonKing": 1
+    }
+  },
+  {
+    "id": "Waggu",
+    "name": "Gobloid Capital: W'aggu",
+    "description": "W'aggu is the capital... city? of the Gobloids (it's really just a small village compared to the Great Cities)",
+    "tier": 2,
+    "isTutorialDungeon": false,
+    "hasBoss": true,
+    "bossId": "GobloidKing",
+    "totalCards": 10,
+    "monsters": {
+      "Gobloid": 5,
+      "GobloidKnucklehead": 4,
+      "GobloidKing": 1
+    }
+  },
+  {
+    "id": "BramblesArena",
+    "name": "Sir Bramble's Arena",
+    "description": "\"Come one, come all!  Bramble's Arena has the most *brutal* fights in town - guaranteed!\" -Crier outside the arena",
+    "tier": 2,
+    "isTutorialDungeon": false,
+    "hasBoss": true,
+    "bossId": "Bramble",
+    "totalCards": 9,
+    "monsters": {
+      "Bear": 2,
+      "Peasant": 3,
+      "Gobloid": 3,
+      "Bramble": 1
+    }
+  },
+  {
+    "id": "AncientDepths",
+    "name": "Depths of Doom",
+    "description": "\"I almost went here once but the name is kind of off-putting, ya'know?  I don't know about you, but I don't want to die underground\" - Bruno",
+    "tier": 3,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 12,
+    "monsters": {
+      "Cooltist": 5,
+      "Cleric": 3,
+      "Slime": 4
+    }
+  },
+  {
+    "id": "GlowtechFactory",
+    "name": "Glowtech Robot Factory",
+    "description": "They used to build household servant robots here.  Then someone decided to add swords and lasers.  The rest is history",
+    "tier": 3,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 13,
+    "monsters": {
+      "Automaton": 5,
+      "AutomatonV2": 2,
+      "Slime": 4,
+      "Peasant": 2
+    }
+  },
+  {
+    "id": "PointyPeak",
+    "name": "Pointy Peak",
+    "description": "Home to harpies - something something placeholder text",
+    "tier": 3,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 15,
+    "monsters": {
+      "Harpy": 5,
+      "WindRunner": 2,
+      "Skeleton": 6,
+      "AncientSkeleton": 2
+    }
+  },
+  {
+    "id": "MeteorfallTavern",
+    "name": "Ye'Olde Meteorfall Tavern",
+    "description": "\"I heard they play some kind of fancy card game here - Meteorfall, is it?  I've always wanted to try it.\" -Rose",
+    "tier": 4,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 15,
+    "monsters": {
+      "Biker": 3,
+      "Pirate": 3,
+      "JackalVagabond": 3,
+      "Peasant": 2,
+      "RoyalGuard": 2,
+      "GobloidKnucklehead": 2
+    }
+  },
+  {
+    "id": "JackalTown",
+    "name": "Jackal Town Slums",
+    "description": "Never turn your back to anyone here, or you might find a dagger in it",
+    "tier": 4,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 17,
+    "monsters": {
+      "Jackal": 8,
+      "JackalVagabond": 4,
+      "Nukadog": 5
+    }
+  },
+  {
+    "id": "ImperialCamp",
+    "name": "Imperial Training Grounds",
+    "description": "Placeholder text",
+    "tier": 4,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 17,
+    "monsters": {
+      "Peasant": 3,
+      "RoyalGuard": 6,
+      "RoyalGuardElite": 4,
+      "Cleric": 4
+    }
+  },
+  {
+    "id": "SanguineGrotto",
+    "name": "Cardoso's Sanguine Grotto",
+    "description": "",
+    "tier": 5,
+    "isTutorialDungeon": false,
+    "hasBoss": true,
+    "bossId": "Cardoso",
+    "totalCards": 19,
+    "monsters": {
+      "Skeleton": 4,
+      "Slime": 2,
+      "Knave": 6,
+      "PirateGirl": 1,
+      "Zealnut": 5,
+      "Cardoso": 1
+    }
+  },
+  {
+    "id": "GhostKingsCrypt",
+    "name": "Ghost King's Cryptorium",
+    "description": "\"Me and Ghost King?  Yeah, we go back pretty far - centuries, even\" - Bonelord Calacas",
+    "tier": 5,
+    "isTutorialDungeon": false,
+    "hasBoss": true,
+    "bossId": "GhostKing",
+    "totalCards": 19,
+    "monsters": {
+      "Skeleton": 6,
+      "AncientSkeleton": 5,
+      "Cooltist": 3,
+      "Zealnut": 4,
+      "GhostKing": 1
+    }
+  },
+  {
+    "id": "ThousandYearForest",
+    "name": "Iron Wood Forest",
+    "description": "The bark from the trees in this forest is stronger than iron",
+    "tier": 5,
+    "isTutorialDungeon": false,
+    "hasBoss": true,
+    "bossId": "Elmer",
+    "totalCards": 18,
+    "monsters": {
+      "Gobloid": 6,
+      "Trickster": 5,
+      "Treant": 6,
+      "Elmer": 1
+    }
+  },
+  {
+    "id": "GlowtechRetreat",
+    "name": "Glowtech Annual Retreat",
+    "description": "Once per year, executives from Glowtech get together to plot how to make the world more radioactive",
+    "tier": 5,
+    "isTutorialDungeon": false,
+    "hasBoss": true,
+    "bossId": "Itchitah",
+    "totalCards": 19,
+    "monsters": {
+      "RoyalGuard": 4,
+      "TrashGolem": 2,
+      "Automaton": 6,
+      "AutomatonV2": 6,
+      "Itchitah": 1
+    }
+  },
+  {
+    "id": "ThiefsTower",
+    "name": "Tower of Thieves",
+    "description": "\"You won't find a more wretched hive of scum and villainy than the Tower of Thieves.  I hope to live there one day.\" - Mischief",
+    "tier": 6,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 21,
+    "monsters": {
+      "Gobloid": 2,
+      "GobloidKnucklehead": 3,
+      "Harpy": 4,
+      "Jackal": 3,
+      "JackalAssassin": 3,
+      "PirateGirl": 2,
+      "JackalVagabond": 4
+    }
+  },
+  {
+    "id": "ScreamingHills",
+    "name": "The Screaming Hills",
+    "description": "A place so crazy, even the hills themselves are screaming",
+    "tier": 6,
+    "isTutorialDungeon": false,
+    "hasBoss": false,
+    "bossId": null,
+    "totalCards": 22,
+    "monsters": {
+      "WindRunner": 4,
+      "Viking": 8,
+      "Harpy": 4,
+      "GobloidKnucklehead": 4,
+      "Gobloid": 2
+    }
+  },
+  {
+    "id": "ToxicVault",
+    "name": "Swampalina's Toxic Vault",
+    "description": "\"Some poisons are better left sealed in a vault.  We might not be able to control Swampalina, but at least we can seal her away.\" - Krumit",
+    "tier": 7,
+    "isTutorialDungeon": false,
+    "hasBoss": true,
+    "bossId": "Swampalina",
+    "totalCards": 18,
+    "monsters": {
+      "Slime": 6,
+      "Trickster": 5,
+      "TrashGolem": 3,
+      "JackalAssassin": 3,
+      "Swampalina": 1
+    }
+  },
+  {
+    "id": "SectorZero",
+    "name": "Sector Zero",
+    "description": "Sector Zero - the place where it all started",
+    "tier": 7,
+    "isTutorialDungeon": false,
+    "hasBoss": true,
+    "bossId": "TheExile",
+    "totalCards": 18,
+    "monsters": {
+      "Slime": 4,
+      "Nukadog": 4,
+      "Viking": 4,
+      "Biker": 3,
+      "TrashGolem": 2,
+      "TheExile": 1
+    }
+  },
+  {
+    "id": "MagmaVents",
+    "name": "Magma Vent Caverns",
+    "description": "Said to be home to a ferocious dragon",
+    "tier": 7,
+    "isTutorialDungeon": false,
+    "hasBoss": true,
+    "bossId": "Dragon",
+    "totalCards": 25,
+    "monsters": {
+      "AncientSkeleton": 6,
+      "WindRunner": 6,
+      "Harpy": 8,
+      "TrashGolem": 4,
+      "Dragon": 1
+    }
+  },
+  {
+    "id": "Nukropolis",
+    "name": "The Nukr0polis",
+    "description": "\"And after that, the Nukr0polis appeared out of nowhere - a temple to the poison and decay the covers the land.\" -Krumit",
+    "tier": 8,
+    "isTutorialDungeon": false,
+    "hasBoss": true,
+    "bossId": "Uberlich",
+    "totalCards": 23,
+    "monsters": {
+      "Uberlich": 1,
+      "Skeleton": 2,
+      "Cooltist": 3,
+      "Zealnut": 2,
+      "Cococat": 5,
+      "Automaton": 4,
+      "AutomatonV2": 3,
+      "TrashGolem": 3
+    }
+  }
+]

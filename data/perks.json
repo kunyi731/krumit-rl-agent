@@ -1,0 +1,485 @@
+[
+  {
+    "id": "Queen",
+    "name": "Queen",
+    "description": "Your first attack each battle applies #corruption (3)",
+    "includedClasses": "priest",
+    "isStartingPerk": true
+  },
+  {
+    "id": "Priestess",
+    "name": "Chosen",
+    "description": "#Overheal: Convert up to 2 #curses on the board into #blessings",
+    "includedClasses": "priest",
+    "isStartingPerk": true
+  },
+  {
+    "id": "Ranger",
+    "name": "Ranger",
+    "description": "Start with Orhu. Enemies in the bottom row have +2 #attack-icon",
+    "includedClasses": "hunter",
+    "isStartingPerk": true
+  },
+  {
+    "id": "Forester",
+    "name": "Forester",
+    "description": "When you replace a tile in your inventory, shuffle a copy of the tile into the deck and reduce its cost by 1 #coin",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Magician",
+    "name": "Magician",
+    "description": "When you target an enemy with an item or ability, also #push them",
+    "includedClasses": "hunter,rogue,mage",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Scout",
+    "name": "Scout",
+    "description": "When you mark an enemy, restore 2 #heart",
+    "includedClasses": "hunter",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Sharpshooter",
+    "name": "Sharpshooter",
+    "description": "When a ranged weapon is added to the board, reduce its cost by 1 #coin",
+    "includedClasses": "hunter",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Trapper",
+    "name": "Trapper",
+    "description": "When traps are added to the board, #arm them",
+    "includedClasses": "hunter",
+    "isStartingPerk": false
+  },
+  {
+    "id": "BountyHunter",
+    "name": "Bounty Hunter",
+    "description": "#Mark enemies when they're added to the board",
+    "includedClasses": "xyz",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Sniper",
+    "name": "Sniper",
+    "description": "Deal an additional 3 #piercing damage to #marked enemies",
+    "includedClasses": "hunter",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Bandit",
+    "name": "Bandit",
+    "description": "Your #attack-icon is increased by 1 against #solitary enemies but your deck size is decreased by 1",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Fencer",
+    "name": "Fencer",
+    "description": "When you #parry an attack, restore 2 #heart",
+    "includedClasses": "warrior,priest",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Battlemage",
+    "name": "Battle Mage",
+    "description": "When you #burn or #freeze an enemy, reduce the cost of weapons in the same row by 2 ",
+    "includedClasses": "mage",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Pure",
+    "name": "Pure",
+    "description": "When you #mutate into #perk-icon #card(PerkPriestess), convert visible #curses into #blessings",
+    "includedClasses": "priest",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Peaceful",
+    "name": "Peaceful",
+    "description": "When a weapon is #depleted, restore 4 #heart",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Reaper",
+    "name": "Reaper",
+    "description": "Your base #attack-icon is increased by 1 against damaged enemies",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Salamander",
+    "name": "Salamander",
+    "description": "The first time you'd take fatal damage each dungeon, set your #heart to 1 and gain #regeneration",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Devoted",
+    "name": "Devoted",
+    "description": "At the start of of each dungeon, shuffle 3 random #blessings into the dungeon deck",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Judicator",
+    "name": "Judicator",
+    "description": "Per dungeon, once you've take 15 damage, your base attack is +1 for the remainder of the dungeon (0/15)",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Ventriloquist",
+    "name": "Ventriloquist",
+    "description": "Your #minions have +1 attack, but your base attack is reduced by 1. Start each dungeon with a #card(MinionSkeleton)",
+    "includedClasses": "necromancer",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Cannibal",
+    "name": "Cannibal",
+    "description": "Discarding a #card(Tombstone) restores 2 health, but other tiles no longer restore health when discarded",
+    "includedClasses": "necromancer",
+    "isStartingPerk": false
+  },
+  {
+    "id": "StreetRat",
+    "name": "Street Rat",
+    "description": "Add 3 #card(RoyalGuard) to the dungeon deck. The first tile you acquire is free",
+    "includedClasses": "rogue,warrior,hunter,necromancer,priest",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Chill",
+    "name": "Chill",
+    "description": "After you attack an enemy in battle, apply #freeze",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Ghostly",
+    "name": "Ghostly",
+    "description": "While you have 2 or less health, you have #stealth",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Toxic",
+    "name": "Toxic",
+    "description": "#card(Stab) also adds #Poison (1) to target enemies that are not poisoned",
+    "includedClasses": "rogue",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Necrodude",
+    "name": "Necrodude",
+    "description": "When you defeat an enemy, spawn a #card(Tombstone) in its place. Max health -2",
+    "includedClasses": "necromancer",
+    "isStartingPerk": true
+  },
+  {
+    "id": "Stabby",
+    "name": "Stabby",
+    "description": "#card(Stab) does +1 damage",
+    "includedClasses": "rogue",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Cautious",
+    "name": "Cautious",
+    "description": "You can no longer parry, but each equipped weapon adds 2 #block",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Hornet",
+    "name": "Hornet",
+    "description": "After you attack with a weapon, inflict #poison.  Deal +1 damage vs poisoned enemies",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Riffraff",
+    "name": "Riffraff",
+    "description": "Base attack -1. Gain #stealth when attacking #solitary enemies. #Overwhelmed: Replace this with street rat",
+    "includedClasses": null,
+    "isStartingPerk": true
+  },
+  {
+    "id": "Beggar",
+    "name": "Beggar",
+    "description": "Your base attack is increased by 1 while you have 0 tiles in your inventory",
+    "includedClasses": "warrior,mage,rogue,necromancer,priest",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Scrapper",
+    "name": "Scrapper",
+    "description": "Your base attack is increased by 2 while attacking enemies with armor or #block",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "PackRat",
+    "name": "Pack Rat",
+    "description": "Your base attack is increased by 1 while you have 4 tiles in your inventory",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "GreedyPerk",
+    "name": "Greedy",
+    "description": "Your base attack is increased by 1 if you have 4 or more gold, and decreased by 1 otherwise",
+    "includedClasses": "mage,warrior,necromancer,priest,hunter",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Anarchist",
+    "name": "Anarchist",
+    "description": "Double the damage dealt by #burn",
+    "includedClasses": "mage",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Radioactive",
+    "name": "Radioactive",
+    "description": "#Poison enemies when they spawn",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Valiant",
+    "name": "Valiant",
+    "description": "While there are 7 or more enemies on the board, gain +2 attack",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "ScaredyCat",
+    "name": "Scaredy Cat",
+    "description": "Whenever you flee from battle, gain 2 #block",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Miner",
+    "name": "Miner",
+    "description": "Max health increased by 2.  When you acquire this perk, gain 100 gems",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Brewer",
+    "name": "Brewer",
+    "description": "While in a dungeon, whenever you acquire a potion, add a second copy to your inventory",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Adventurer",
+    "name": "Adventurer",
+    "description": "Start each dungeon with a copy of #card(ShortSword), #card(ChainMail), and #card(Matches)",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Privileged",
+    "name": "Privileged",
+    "description": "You start with 8 #gold but your base #attack-icon is reduced by 1",
+    "includedClasses": "mage,warrior,necromancer,priest",
+    "isStartingPerk": false
+  },
+  {
+    "id": "OneArmed",
+    "name": "One-Armed",
+    "description": "You can only equip 1 item at a time, but items cost 1 less",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Crafty",
+    "name": "Brawler",
+    "description": "Deal 1 additional damage to #stunned enemies",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Savage",
+    "name": "Savage",
+    "description": "When you defeat an enemy, add a copy of #card(Frenzy) to your inventory (if room)",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "BalancedPerk",
+    "name": "Balanced",
+    "description": "The base cost of all your abilities is 2",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Jester",
+    "name": "Jester",
+    "description": "Whenever you discard a tile, randomize the cost of all visible tiles (0 to 5)",
+    "includedClasses": "warrior,mage",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Poet",
+    "name": "Poet",
+    "description": "Whenever you acquire a 1-cost ability from the bottom row, gain an extra copy",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Sturdy",
+    "name": "Sturdy",
+    "description": "Restore 2 health whenever you acquire an item from the dungeon that grants #block",
+    "includedClasses": null,
+    "isStartingPerk": true
+  },
+  {
+    "id": "Tinker",
+    "name": "Tinker",
+    "description": "For every 2 items you discard, restore 1 durability to a random item in your inventory (0/2)",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Intelligent",
+    "name": "Intelligent",
+    "description": "Increase your max deck size by 3",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Champion",
+    "name": "Champion",
+    "description": "At the start of of each dungeon, shuffle 3 copies of #card(Flex) into the dungeon deck",
+    "includedClasses": "warrior",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Giantslayer",
+    "name": "Giantslayer",
+    "description": "Your base attack is increased by 2 vs bosses",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Elementalist",
+    "name": "Elementalist",
+    "description": "Your base attack is increased by 1 vs targets that are afflicted by #burn, #poison, or #freeze",
+    "includedClasses": "mage,rogue",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Warmonger",
+    "name": "Warmonger",
+    "description": "Your melee weapons deal an additional 1 damage",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Alchemist",
+    "name": "Alchemist",
+    "description": "At the start of each dungeon, shuffle 3 random potions into the dungeon deck",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Sneaky",
+    "name": "Sneaky",
+    "description": "Your first attack each battle deals +1 damage",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Thorny",
+    "name": "Thorny",
+    "description": "While you have at least 4 #block, also gain #Thorns (2)",
+    "includedClasses": "warrior",
+    "isStartingPerk": false
+  },
+  {
+    "id": "MartialArtist",
+    "name": "Martial Artist",
+    "description": "Your base attack is increased by +1 (-1 while you have a weapon equipped)",
+    "includedClasses": "warrior,necromancer,priest,rogue",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Arcanist",
+    "name": "Arcanist",
+    "description": "Whenever you acquire an ability, deal 1 #piercing damage to the topmost enemy in the same column",
+    "includedClasses": null,
+    "isStartingPerk": true
+  },
+  {
+    "id": "Acolyte",
+    "name": "Acolyte",
+    "description": "Whenever you start a dungeon, shuffle 2 random abilities into the dungeon deck",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Rich",
+    "name": "Rich",
+    "description": "Gain 2 #gold at the start of each dungeon",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Blessed",
+    "name": "Blessed",
+    "description": "Whenever you acquire an ability, restore 1 health",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Vampire",
+    "name": "Vampire",
+    "description": "Restore 2 health whenever you defeat an enemy.  Discarding tiles no longer restores health",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Berserker",
+    "name": "Berserker",
+    "description": "Whenever you attack with two equipped weapons, add 3 to your total damage",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Scrappy",
+    "name": "Scrappy",
+    "description": "Gain 2 additional health when discarding a tile. Max health reduced by 4",
+    "includedClasses": "mage,warrior,rogue,priest,hunter",
+    "isStartingPerk": false
+  },
+  {
+    "id": "Survivor",
+    "name": "Survivor",
+    "description": "If your health is below 50% after combat, restore 2 health",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Stout",
+    "name": "Stout",
+    "description": "Increase max health by 6",
+    "includedClasses": null,
+    "isStartingPerk": false
+  },
+  {
+    "id": "Crusader",
+    "name": "Crusader",
+    "description": "If you have full #heart, increase your base #attack-icon by 1",
+    "includedClasses": null,
+    "isStartingPerk": false
+  }
+]

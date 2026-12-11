@@ -1,0 +1,35 @@
+{
+  "hero": {
+    "BASE_HP": 10,
+    "BASE_ATTACK": 2,
+    "BASE_DECK_SIZE": 10,
+    "BASE_HP_FROM_DISCARD": 2,
+    "BASE_COINS_FROM_DISCARD": 1,
+    "DUNGEON_COMPLETE_CONSTITUTION_BONUS": 1,
+    "DUNGEON_COMPLETE_INTELLECT_BONUS": 1,
+    "XP_REQUIRED": [
+      0,
+      150,
+      300,
+      500,
+      700,
+      900,
+      1100,
+      1300,
+      1500,
+      1700
+    ]
+  },
+  "monsterNumbers": {
+    "COINS_PER_MONSTER": 1
+  },
+  "gems": {
+    "GEM_PER_UNUSED_ITEM": 5,
+    "GEM_BASE_FOR_DUNGEON_COMPLETION": 10,
+    "GEM_PACK_COST": 10,
+    "SHOP_COMMON": 15,
+    "SHOP_RARE": 25,
+    "SHOP_EPIC": 40,
+    "SHOP_REROLL_COST": 10
+  }
+}

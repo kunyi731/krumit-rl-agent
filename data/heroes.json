@@ -1,0 +1,105 @@
+[
+  {
+    "heroClass": "warrior",
+    "name": "Bruno",
+    "baseHp": 10,
+    "baseAttack": 2,
+    "startingPerks": [
+      "Sturdy"
+    ],
+    "startingDeck": {
+      "ChainMail": 2,
+      "Slash": 2,
+      "BucketHelm": 1,
+      "ShortSword": 3,
+      "MinorHealth": 1,
+      "TreasureChest": 1
+    }
+  },
+  {
+    "heroClass": "mage",
+    "name": "Greybeard",
+    "baseHp": 10,
+    "baseAttack": 2,
+    "startingPerks": [
+      "Arcanist"
+    ],
+    "startingDeck": {
+      "Icebolt": 2,
+      "Fireball": 2,
+      "MageRobes": 2,
+      "Scorch": 2,
+      "MinorHealth": 1,
+      "TreasureChest": 1
+    }
+  },
+  {
+    "heroClass": "rogue",
+    "name": "Mischief",
+    "baseHp": 10,
+    "baseAttack": 2,
+    "startingPerks": [
+      "Riffraff"
+    ],
+    "startingDeck": {
+      "Stab": 2,
+      "Knockout": 1,
+      "Dagger": 2,
+      "Hide": 1,
+      "LeatherHelm": 2,
+      "MinorHealth": 1,
+      "TreasureChest": 1
+    }
+  },
+  {
+    "heroClass": "necromancer",
+    "name": "Muldorf",
+    "baseHp": 10,
+    "baseAttack": 2,
+    "startingPerks": [
+      "Necrodude"
+    ],
+    "startingDeck": {
+      "Scythe": 2,
+      "LifeSip": 2,
+      "HeartyBones": 2,
+      "AcolyteRobes": 2,
+      "MinorHealth": 1,
+      "TreasureChest": 1
+    }
+  },
+  {
+    "heroClass": "priest",
+    "name": "Rose",
+    "baseHp": 10,
+    "baseAttack": 2,
+    "startingPerks": [
+      "Priestess"
+    ],
+    "startingDeck": {
+      "HolyHammer": 2,
+      "FlashHeal": 2,
+      "UnsavoryRelic": 2,
+      "Renounce": 2,
+      "TreasureChest": 1,
+      "MinorHealth": 1
+    }
+  },
+  {
+    "heroClass": "hunter",
+    "name": "Varfa",
+    "baseHp": 10,
+    "baseAttack": 2,
+    "startingPerks": [
+      "Ranger"
+    ],
+    "startingDeck": {
+      "HuntersRifle": 2,
+      "TakeAim": 2,
+      "SoothePet": 2,
+      "QuickShot": 2,
+      "MinorHealth": 1,
+      "TreasureChest": 1
+    }
+  }
+]
