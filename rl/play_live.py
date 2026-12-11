@@ -320,10 +320,12 @@ def _sync_sim_from_live(
         return False
     d = sim.dungeon
     d.gold = int(d_live.get("gold", d.gold))
+    d.queued_tiles_to_add = []
     h_live = d_live.get("hero")
     if isinstance(h_live, dict):
+        d.hero.hp.max = int(h_live.get("maxHp", d.hero.hp.max))
+        d.hero.hp.base_max = int(h_live.get("baseMaxHp", d.hero.hp.base_max))
         d.hero.hp.current = int(h_live.get("hp", d.hero.hp.current))
-        d.hero.hp.max = int(h_live.get("baseMaxHp", h_live.get("maxHp", d.hero.hp.max)))
         if isinstance(h_live.get("buffs"), list):
             d.hero.buffs = {
                 str(b["id"]): Buff(
@@ -452,16 +454,35 @@ def _sync_sim_from_live(
         cur_did = m_live.get("currentDungeonId")
         ddef = env.catalog.dungeons_by_id.get(cur_did) if cur_did else None
         if isinstance(ddef, dict):
+            d.special_effects = list(ddef.get("specialEffects") or [])
             for mid, cnt in (ddef.get("monsters") or {}).items():
                 expected[str(mid)] += int(cnt)
             if ddef.get("hasBoss") and ddef.get("bossId"):
                 expected[str(ddef["bossId"])] += 1
+            if ddef.get("bossId") == "Uberlich" or cur_did == "Nukropolis":
+                expected["Megaton"] += 6
+        for se in d.special_effects:
+            if se == "Waggu":
+                expected["Tranquilizer"] += 3
+            elif se == "SanguineGrotto":
+                expected["ToxicBlood"] += 4
+            elif se == "Itchitaw":
+                expected["PerfectStorm"] += 1
+        p_lvl = int(m_live.get("prestigeLevel", sim.prestige_level))
         remaining = expected - seen_in_dungeon_ids
         rebuilt: list[Any] = []
         for tid, cnt in remaining.items():
             for _ in range(max(0, cnt)):
                 try:
-                    rebuilt.append(sim._make_tile(tid))
+                    t_obj = sim._make_tile(tid)
+                    if t_obj.is_monster:
+                        if p_lvl >= 4:
+                            t_obj.hp.update_bonus_max(1)
+                            t_obj.hp.set_to_max()
+                        if p_lvl >= 8 and t_obj.is_boss:
+                            t_obj.hp.update_bonus_max(int(t_obj.hp.max * 0.2))
+                            t_obj.hp.set_to_max()
+                    rebuilt.append(t_obj)
                 except Exception:
                     pass
         if len(rebuilt) > live_deck_count:
@@ -717,7 +738,7 @@ def run_live_seed(
             live_obs["action_mask"] = m
             if synced_ok and mcts_player is not None and p in SEARCH_PHASES:
                 try:
-                    action_idx, _, _ = mcts_player.search(env, obs=live_obs)
+                    action_idx, _, _ = mcts_player.search(env, obs=live_obs, keep_first=False)
                 except Exception:
                     action_idx = _pick_greedy_action_from_obs(model, live_obs, phase=p)
             else:
@@ -738,8 +759,34 @@ def run_live_seed(
             pre_type = "open_shop" if is_shop else "open_deck"
             sub_phase = "Shop" if is_shop else "DeckView"
             close_type = "close_shop" if is_shop else "close_deck"
+            target_trash_id: str | None = None
+            if atype == "deck_trash":
+                hdeck = (state.get("meta") or {}).get("heroDeck") or []
+                tidx = int(act.get("index", -1))
+                if 0 <= tidx < len(hdeck) and isinstance(hdeck[tidx], dict):
+                    target_trash_id = str(hdeck[tidx].get("id") or "")
             state = _send_live_action(client, state, {"type": pre_type}, seed, steps, wait_for_phase=sub_phase)
-            state = _send_live_action(client, state, act, seed, steps)
+            live_act = act
+            if atype == "deck_trash":
+                # DeckBox.TileViews is sorted by Unity UI and does NOT share meta.heroDeck indices!
+                dv_cards = (state.get("screenData") or {}).get("cards") or []
+                matched_idx: int | None = None
+                if target_trash_id:
+                    for c_ent in dv_cards:
+                        if (
+                            isinstance(c_ent, dict)
+                            and c_ent.get("canTrash", False)
+                            and isinstance(c_ent.get("tile"), dict)
+                            and str(c_ent["tile"].get("id") or "") == target_trash_id
+                        ):
+                            matched_idx = int(c_ent["index"])
+                            break
+                if matched_idx is not None:
+                    live_act = {"type": "deck_trash", "index": matched_idx}
+                else:
+                    live_act = None
+            if live_act is not None:
+                state = _send_live_action(client, state, live_act, seed, steps)
             if is_shop:
                 live_cached_shop_items = (state.get("screenData") or {}).get("items")
             if state.get("phase") in ("Shop", "DeckView"):

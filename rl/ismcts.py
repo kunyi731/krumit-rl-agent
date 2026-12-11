@@ -61,15 +61,20 @@ def clone_env(env: KrumitRLEnv) -> KrumitRLEnv:
     return e
 
 
-def determinize(env: KrumitRLEnv, rng: random.Random) -> None:
-    """Resample hidden info in-place on a cloned env, keeping visible next tile dungeon_deck[0] fixed."""
+def determinize(env: KrumitRLEnv, rng: random.Random, keep_first: bool = True) -> None:
+    """Resample hidden info in-place on a cloned env, optionally keeping visible next tile dungeon_deck[0] fixed."""
     d = env.sim.dungeon
     if d is not None and len(d.dungeon_deck) > 1:
-        first = d.dungeon_deck[0]
-        tail = list(d.dungeon_deck[1:])
         order_rng = DotNetRandom(rng.randrange(1, 2**31 - 1))
-        list_shuffle(tail, order_rng)
-        d.dungeon_deck[:] = [first] + tail
+        if keep_first:
+            first = d.dungeon_deck[0]
+            tail = list(d.dungeon_deck[1:])
+            list_shuffle(tail, order_rng)
+            d.dungeon_deck[:] = [first] + tail
+        else:
+            all_tiles = list(d.dungeon_deck)
+            list_shuffle(all_tiles, order_rng)
+            d.dungeon_deck[:] = all_tiles
     if env.sim.meta is not None:
         env.sim.meta.rng = DotNetRandom(rng.randrange(1, 2**31 - 1))
 
@@ -139,9 +144,9 @@ class ISMCTSPlayer:
                 best, best_score = a, score
         return best
 
-    def _simulate(self, root: _Node, root_env: KrumitRLEnv, root_obs: dict) -> None:
+    def _simulate(self, root: _Node, root_env: KrumitRLEnv, root_obs: dict, keep_first: bool = True) -> None:
         env = clone_env(root_env)
-        determinize(env, self.rng)
+        determinize(env, self.rng, keep_first=keep_first)
         node = root
         path = [root]
         rewards = []
@@ -203,6 +208,7 @@ class ISMCTSPlayer:
         env: KrumitRLEnv,
         obs: Optional[dict] = None,
         temp: float = 1.0,
+        keep_first: bool = True,
     ) -> Tuple[int, np.ndarray, float]:
         """Run PUCT IS-MCTS search and return `(best_action, visit_probs, root_value)`."""
         if obs is None:
@@ -233,7 +239,7 @@ class ISMCTSPlayer:
         self._expand(root, obs)
         self._qmin, self._qmax = root.value, root.value
         for _ in range(self.num_sims):
-            self._simulate(root, env, obs)
+            self._simulate(root, env, obs, keep_first=keep_first)
 
         visits = {a: c.n for a, c in root.children.items() if legal[a] and c.n > 0}
         if not visits:
