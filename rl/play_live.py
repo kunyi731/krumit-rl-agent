@@ -23,7 +23,8 @@ from client.krumit_client import KrumitClient, launch_headless_game
 from rl.env import KrumitRLEnv, _find_clearable_conflicts_on_board, decode_action_id, encode_state_dict
 from rl.ismcts import ISMCTSPlayer, SEARCH_PHASES, load_model
 from sim import Catalog
-from sim.models import BattleState, Buff, PerkInstance
+from sim.effects import get_hero_base_attack
+from sim.models import Attack, AttackDetail, BattleState, Buff, PerkInstance
 from rl.vocab import get_default_vocab
 from tests.test_replay_parity import _compare_states
 
@@ -315,12 +316,15 @@ def _sync_sim_from_live(
 
     d_live = state.get("dungeon")
     if not isinstance(d_live, dict):
+        sim.dungeon = None
         return sim.meta is not None
     if sim.dungeon is None:
         return False
     d = sim.dungeon
     d.gold = int(d_live.get("gold", d.gold))
     d.queued_tiles_to_add = []
+    if sim.phase != "BoardTileAcquireOrDiscard":
+        d.board.selected_slot = None
     h_live = d_live.get("hero")
     if isinstance(h_live, dict):
         d.hero.hp.max = int(h_live.get("maxHp", d.hero.hp.max))
@@ -374,27 +378,37 @@ def _sync_sim_from_live(
         atk_live = m_info.get("currentAttack")
         if isinstance(atk_live, dict) and getattr(cur, "attacks", None):
             l_name = str(atk_live.get("name") or "")
-            l_dmg = int(atk_live.get("damage", 0))
-            l_arm = int(atk_live.get("armor", 0))
-            l_heal = int(atk_live.get("healing", 0))
-            matched_idx = None
-            for idx, a_obj in enumerate(cur.attacks):
-                if (
-                    str(a_obj.name or "") == l_name
-                    and int(a_obj.damage) == l_dmg
-                    and int(a_obj.armor) == l_arm
-                    and int(a_obj.healing_raw) == l_heal
-                ):
-                    matched_idx = idx
-                    break
-            if matched_idx is None:
+            if atk_live.get("isNoop", False):
+                cur.current_attack = Attack(name=l_name, details=[AttackDetail("Noop", 0)])
+            else:
+                l_dmg = int(atk_live.get("damage", 0))
+                l_arm = int(atk_live.get("armor", 0))
+                l_heal = int(atk_live.get("healing", 0))
+                l_quick = bool(atk_live.get("isQuick", False))
+                matched_idx = None
                 for idx, a_obj in enumerate(cur.attacks):
-                    if int(a_obj.damage) == l_dmg and int(a_obj.armor) == l_arm and int(a_obj.healing_raw) == l_heal:
+                    if (
+                        str(a_obj.name or "") == l_name
+                        and int(a_obj.damage) == l_dmg
+                        and int(a_obj.armor) == l_arm
+                        and int(a_obj.healing_raw) == l_heal
+                        and bool(a_obj.is_quick) == l_quick
+                    ):
                         matched_idx = idx
                         break
-            if matched_idx is not None:
-                cur.attack_index = matched_idx
-                cur.current_attack = cur.attacks[matched_idx].clone()
+                if matched_idx is None:
+                    for idx, a_obj in enumerate(cur.attacks):
+                        if (
+                            int(a_obj.damage) == l_dmg
+                            and int(a_obj.armor) == l_arm
+                            and int(a_obj.healing_raw) == l_heal
+                            and bool(a_obj.is_quick) == l_quick
+                        ):
+                            matched_idx = idx
+                            break
+                if matched_idx is not None:
+                    cur.attack_index = matched_idx
+                    cur.current_attack = cur.attacks[matched_idx].clone()
 
     board_live = d_live.get("board") or []
     for i in range(min(9, len(board_live))):
@@ -453,11 +467,26 @@ def _sync_sim_from_live(
                 expected[str(c["id"])] += 1
         cur_did = m_live.get("currentDungeonId")
         ddef = env.catalog.dungeons_by_id.get(cur_did) if cur_did else None
+        d.special_effects = (
+            [str(cur_did)]
+            if cur_did
+            in (
+                "Waggu",
+                "BramblesArena",
+                "SanguineGrotto",
+                "GhostKingsCrypt",
+                "GlowtechRetreat",
+                "ToxicVault",
+                "SectorZero",
+                "Itchitaw",
+            )
+            else []
+        )
         if isinstance(ddef, dict):
-            d.special_effects = list(ddef.get("specialEffects") or [])
-            for mid, cnt in (ddef.get("monsters") or {}).items():
+            monsters_map = ddef.get("monsters") or {}
+            for mid, cnt in monsters_map.items():
                 expected[str(mid)] += int(cnt)
-            if ddef.get("hasBoss") and ddef.get("bossId"):
+            if ddef.get("hasBoss") and ddef.get("bossId") and str(ddef["bossId"]) not in monsters_map:
                 expected[str(ddef["bossId"])] += 1
             if ddef.get("bossId") == "Uberlich" or cur_did == "Nukropolis":
                 expected["Megaton"] += 6
@@ -468,6 +497,9 @@ def _sync_sim_from_live(
                 expected["ToxicBlood"] += 4
             elif se == "Itchitaw":
                 expected["PerfectStorm"] += 1
+        perk_ids_now = {pk.id for pk in d.hero.perks}
+        if "Champion" in perk_ids_now:
+            expected["Flex"] += 3
         p_lvl = int(m_live.get("prestigeLevel", sim.prestige_level))
         remaining = expected - seen_in_dungeon_ids
         rebuilt: list[Any] = []
@@ -501,6 +533,24 @@ def _sync_sim_from_live(
             _apply_monster_live(d.board.tiles[mslot], mon_sum)
     else:
         d.battle = None
+
+    # Sync hero base attack AFTER board, belt, perks, buffs, and battle are all synced
+    # (e.g., Scrapper counts empty belt slots; Sneaky adds +1 on first attack; Judicator scales on HP lost).
+    if isinstance(h_live, dict) and h_live.get("attack") is not None:
+        try:
+            d.hero.attack.current = d.hero.attack.base_max
+            calc_atk = int(get_hero_base_attack(sim))
+            live_atk = int(h_live["attack"])
+            if live_atk < calc_atk:
+                for pk in d.hero.perks:
+                    if pk.id == "Sneaky" and not pk.sneaky_used:
+                        pk.sneaky_used = True
+                        calc_atk = int(get_hero_base_attack(sim))
+                        break
+            if calc_atk != live_atk:
+                d.hero.attack.current = max(0, d.hero.attack.current + (live_atk - calc_atk))
+        except Exception:
+            pass
     return True
 
 
