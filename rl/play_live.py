@@ -9,6 +9,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import shutil
 import time
 from datetime import datetime
@@ -19,9 +20,8 @@ import numpy as np
 import torch
 
 from client.krumit_client import KrumitClient, launch_headless_game
-from rl.battle_calc import calc_board_monster_projections, calc_flee_vs_stay_preview
 from rl.env import KrumitRLEnv, _find_clearable_conflicts_on_board, decode_action_id, encode_state_dict
-from rl.ismcts import load_model
+from rl.ismcts import ISMCTSPlayer, SEARCH_PHASES, load_model
 from sim import Catalog
 from sim.models import BattleState, Buff, PerkInstance
 from rl.vocab import get_default_vocab
@@ -249,13 +249,67 @@ def _finish_run_over_screens(client: KrumitClient, max_hops: int = 16) -> dict[s
     return state
 
 
-def _sync_sim_dungeon_from_live(env: KrumitRLEnv, state: dict[str, Any]) -> bool:
-    """Best-effort sync of env.sim.dungeon from live KrumitBridge state so battle/flee
-    previews remain accurate even after a rare sim/live parity diff."""
+def _sync_sim_from_live(
+    env: KrumitRLEnv,
+    state: dict[str, Any],
+    seen_in_dungeon_ids: Counter[str],
+    hub_shop_items: list[dict[str, Any] | None] | None = None,
+) -> bool:
+    """Sync env.sim (meta + dungeon + board + belt + battle + exact remaining dungeon_deck)
+    from live KrumitBridge JSON so env.encode_obs(state) AND ISMCTSPlayer.search(env, obs)
+    receive 100% complete features and true remaining-deck determinizations."""
     sim = env.sim
     sim.phase = str(state.get("phase") or sim.phase)
+
+    m_live = state.get("meta")
+    if isinstance(m_live, dict) and sim.meta is not None:
+        sim.meta.gems = int(m_live.get("gems", sim.meta.gems))
+        sim.meta.dungeons_completed = int(m_live.get("dungeonsCompleted", sim.meta.dungeons_completed))
+        sim.meta.current_dungeon_index = int(m_live.get("currentDungeonIndex", sim.meta.current_dungeon_index))
+        sim.meta.monsters_defeated = int(m_live.get("monstersDefeated", sim.meta.monsters_defeated))
+        if m_live.get("shopRerollCost") is not None:
+            reroll_cost = int(m_live["shopRerollCost"])
+            sim.meta.shop_reroll_count = max(0, (reroll_cost - 5) // 5)
+        if isinstance(m_live.get("heroDeck"), list):
+            new_deck = []
+            for c in m_live["heroDeck"]:
+                cid = c.get("id") if isinstance(c, dict) else None
+                if cid:
+                    try:
+                        new_deck.append(sim._make_tile(str(cid)))
+                    except Exception:
+                        pass
+            if new_deck:
+                sim.meta.hero_deck = new_deck
+        if isinstance(m_live.get("perks"), list):
+            existing_meta_perks = {pk.id: pk for pk in sim.meta.hero.perks}
+            new_meta_perks = []
+            for pk in m_live["perks"]:
+                pid = pk.get("id") if isinstance(pk, dict) else None
+                if not pid:
+                    continue
+                if pid in existing_meta_perks:
+                    new_meta_perks.append(existing_meta_perks[pid])
+                else:
+                    new_meta_perks.append(PerkInstance(perk_id=str(pid), name=str(pk.get("name", pid))))
+            if new_meta_perks:
+                sim.meta.hero.perks = new_meta_perks
+        if hub_shop_items is not None:
+            synced_shop = []
+            for it in hub_shop_items[:6]:
+                if isinstance(it, dict) and isinstance(it.get("tile"), dict) and it["tile"].get("id"):
+                    try:
+                        synced_shop.append(sim._make_tile(str(it["tile"]["id"])))
+                    except Exception:
+                        synced_shop.append(None)
+                else:
+                    synced_shop.append(None)
+            sim.meta.shop_items = synced_shop
+
     d_live = state.get("dungeon")
-    if not isinstance(d_live, dict) or sim.dungeon is None:
+    if not isinstance(d_live, dict):
+        return sim.meta is not None
+    if sim.dungeon is None:
         return False
     d = sim.dungeon
     d.gold = int(d_live.get("gold", d.gold))
@@ -264,17 +318,16 @@ def _sync_sim_dungeon_from_live(env: KrumitRLEnv, state: dict[str, Any]) -> bool
         d.hero.hp.current = int(h_live.get("hp", d.hero.hp.current))
         d.hero.hp.max = int(h_live.get("baseMaxHp", h_live.get("maxHp", d.hero.hp.max)))
         if isinstance(h_live.get("buffs"), list):
-            d.hero.buffs = [
-                Buff(
-                    buff_id=str(b.get("id", "")),
-                    name=str(b.get("name", b.get("id", ""))),
+            d.hero.buffs = {
+                str(b["id"]): Buff(
+                    buff_id=str(b["id"]),
+                    name=str(b.get("name", b["id"])),
                     level=int(b.get("level", 1)),
                     is_buff=bool(b.get("isBuff", True)),
                 )
                 for b in h_live["buffs"]
                 if isinstance(b, dict) and b.get("id")
-            ]
-    m_live = state.get("meta")
+            }
     if isinstance(m_live, dict) and isinstance(m_live.get("perks"), list):
         existing_perks = {pk.id: pk for pk in d.hero.perks}
         new_perks = []
@@ -319,20 +372,20 @@ def _sync_sim_dungeon_from_live(env: KrumitRLEnv, state: dict[str, Any]) -> bool
                 if tl.get("currentAttackIndex") is not None and cur.attacks:
                     cur.attack_index = int(tl["currentAttackIndex"]) % len(cur.attacks)
                 if isinstance(tl.get("buffs"), list):
-                    cur.buffs = [
-                        Buff(
-                            buff_id=str(b.get("id", "")),
-                            name=str(b.get("name", b.get("id", ""))),
+                    cur.buffs = {
+                        str(b["id"]): Buff(
+                            buff_id=str(b["id"]),
+                            name=str(b.get("name", b["id"])),
                             level=int(b.get("level", 1)),
                             is_buff=bool(b.get("isBuff", True)),
                         )
                         for b in tl["buffs"]
                         if isinstance(b, dict) and b.get("id")
-                    ]
+                    }
             d.board.tiles[i] = cur
 
     belt_live = (d_live.get("belt") or {}).get("slots") or []
-    sel_slots: set[int] = set()
+    sel_slots: list[int] = []
     for i in range(min(4, len(belt_live))):
         entry = belt_live[i]
         if not isinstance(entry, dict) or not isinstance(entry.get("tile"), dict):
@@ -353,8 +406,34 @@ def _sync_sim_dungeon_from_live(env: KrumitRLEnv, state: dict[str, Any]) -> bool
                 cur.durability.max = int(tl["maxDurability"])
             d.belt.tiles[i] = cur
             if entry.get("isSelected", False):
-                sel_slots.add(i)
+                sel_slots.append(i)
     d.belt.selected_slots = sel_slots
+
+    # Reconstruct exact remaining dungeon_deck composition from heroDeck + dungeon monsters - seen tiles
+    live_deck_count = int(d_live.get("dungeonDeckCount", 0))
+    if isinstance(m_live, dict):
+        expected: Counter[str] = Counter()
+        for c in m_live.get("heroDeck") or []:
+            if isinstance(c, dict) and c.get("id"):
+                expected[str(c["id"])] += 1
+        cur_did = m_live.get("currentDungeonId")
+        ddef = env.catalog.dungeons_by_id.get(cur_did) if cur_did else None
+        if isinstance(ddef, dict):
+            for mid, cnt in (ddef.get("monsters") or {}).items():
+                expected[str(mid)] += int(cnt)
+            if ddef.get("hasBoss") and ddef.get("bossId"):
+                expected[str(ddef["bossId"])] += 1
+        remaining = expected - seen_in_dungeon_ids
+        rebuilt: list[Any] = []
+        for tid, cnt in remaining.items():
+            for _ in range(max(0, cnt)):
+                try:
+                    rebuilt.append(sim._make_tile(tid))
+                except Exception:
+                    pass
+        if len(rebuilt) > live_deck_count:
+            rebuilt = rebuilt[:live_deck_count]
+        d.dungeon_deck = rebuilt
 
     b_live = d_live.get("battle")
     if isinstance(b_live, dict) and int(b_live.get("monsterSlot", -1)) >= 0:
@@ -389,6 +468,7 @@ def run_live_seed(
     prestige: int = 9,
     hero_level: int = 5,
     finish_screens: bool = False,
+    mcts_sims: int = 32,
 ) -> dict[str, Any]:
     unified_board = int(getattr(model, "num_actions", 96)) == 105
     env = KrumitRLEnv(
@@ -401,6 +481,20 @@ def run_live_seed(
         unified_board=unified_board,
     )
     obs = env.reset(seed=seed)
+    dungeon_template = env.sim.dungeon.clone() if env.sim.dungeon is not None else None
+    mcts_player = (
+        ISMCTSPlayer(
+            model=model,
+            num_sims=int(mcts_sims),
+            c_puct=1.5,
+            gamma=0.997,
+            max_depth=40,
+            device="cpu",
+            seed=seed,
+        )
+        if int(mcts_sims) > 0
+        else None
+    )
 
     client.new_run(hero="warrior", seed=seed, skip_map=True, prestige=prestige, hero_level=hero_level)
     time.sleep(0.6)
@@ -415,6 +509,9 @@ def run_live_seed(
     first_mismatch: str | None = None
     sim_in_sync = True
     tile_seen_at: dict[str, float] = {}
+    seen_in_dungeon_guids: set[str] = set()
+    seen_in_dungeon_ids: Counter[str] = Counter()
+    tracked_dungeon_idx: int = -1
     live_cancelled_battle_slots: set[int] = set()
     live_recent_toggle_states: set[tuple[str, int, tuple[int, ...]]] = set()
     live_reversible_steps: int = 0
@@ -422,14 +519,28 @@ def run_live_seed(
     live_cached_shop_dungeon: int = -1
 
     def _record_board_tiles(st: dict[str, Any]) -> None:
+        nonlocal tracked_dungeon_idx
         now = time.monotonic()
+        d_idx = int((st.get("meta") or {}).get("currentDungeonIndex", -1))
+        if d_idx != tracked_dungeon_idx and st.get("dungeon") is not None:
+            tracked_dungeon_idx = d_idx
+            seen_in_dungeon_guids.clear()
+            seen_in_dungeon_ids.clear()
+            live_cancelled_battle_slots.clear()
+            live_recent_toggle_states.clear()
+            live_reversible_steps = 0
         board = (st.get("dungeon") or {}).get("board") or []
         for entry in board:
             if isinstance(entry, dict):
                 tile = entry.get("tile")
                 guid = tile.get("guid") if isinstance(tile, dict) else entry.get("guid")
+                tid = tile.get("id") if isinstance(tile, dict) else None
                 if guid and guid not in tile_seen_at:
                     tile_seen_at[guid] = now
+                if guid and guid not in seen_in_dungeon_guids:
+                    seen_in_dungeon_guids.add(guid)
+                    if tid:
+                        seen_in_dungeon_ids[str(tid)] += 1
 
     def _wait_tile_ready(st: dict[str, Any], slot_idx: int) -> None:
         # SpawnTileOnBoardTask attaches SelectTileOnBoardBehavior & ShowActionButtonsBehavior
@@ -490,7 +601,13 @@ def run_live_seed(
                 matched_steps += 1
 
         if sim_in_sync:
-            action_idx = _pick_greedy_action_from_obs(model, obs)
+            if mcts_player is not None and p in SEARCH_PHASES:
+                try:
+                    action_idx, _, _ = mcts_player.search(env, obs=obs)
+                except Exception:
+                    action_idx = _pick_greedy_action_from_obs(model, obs)
+            else:
+                action_idx = _pick_greedy_action_from_obs(model, obs)
             act = env.decode_action(action_idx)
         else:
             hub_shop_items = None
@@ -507,35 +624,29 @@ def run_live_seed(
             else:
                 live_cached_shop_items = None
 
-            battle_preview = None
-            belt_toggle_previews = None
-            battle_projections = None
-            flee_preview = None
-            if state.get("dungeon") is not None:
-                try:
-                    if _sync_sim_dungeon_from_live(env, state):
-                        battle_preview = env._compute_battle_preview()
-                        belt_toggle_previews = env._compute_belt_toggle_previews(battle_preview)
-                        battle_projections = calc_board_monster_projections(env.sim, catalog)
-                        if env.sim.dungeon is not None and env.sim.dungeon.battle is not None:
-                            flee_preview = calc_flee_vs_stay_preview(
-                                env.sim, catalog, battle_projections=battle_projections
-                            )
-                except Exception:
-                    pass
+            synced_ok = False
+            try:
+                if state.get("dungeon") is not None and env.sim.dungeon is None and dungeon_template is not None:
+                    env.sim.dungeon = dungeon_template.clone()
+                synced_ok = _sync_sim_from_live(env, state, seen_in_dungeon_ids, hub_shop_items=hub_shop_items)
+            except Exception:
+                synced_ok = False
 
-            live_obs = encode_state_dict(
-                state,
-                catalog=catalog,
-                vocab=vocab,
-                battle_preview=battle_preview,
-                belt_toggle_previews=belt_toggle_previews,
-                battle_projections=battle_projections,
-                flee_preview=flee_preview,
-                hub_shop_items=hub_shop_items,
-                unified_hub=(p == "BetweenDungeonHub"),
-                unified_board=unified_board,
-            )
+            if synced_ok:
+                env._cancelled_battle_slots = set(live_cancelled_battle_slots)
+                env._recent_toggle_states = set(live_recent_toggle_states)
+                env.reversible_steps = int(live_reversible_steps)
+                live_obs = env.encode_obs(state)
+            else:
+                live_obs = encode_state_dict(
+                    state,
+                    catalog=catalog,
+                    vocab=vocab,
+                    hub_shop_items=hub_shop_items,
+                    unified_hub=(p == "BetweenDungeonHub"),
+                    unified_board=unified_board,
+                )
+
             m = live_obs["action_mask"].copy()
             if p == "ActiveDungeonBoard" and live_cancelled_battle_slots:
                 m2 = m.copy()
@@ -567,7 +678,13 @@ def run_live_seed(
                     if m2.any():
                         m = m2
             live_obs["action_mask"] = m
-            action_idx = _pick_greedy_action_from_obs(model, live_obs)
+            if synced_ok and mcts_player is not None and p in SEARCH_PHASES:
+                try:
+                    action_idx, _, _ = mcts_player.search(env, obs=live_obs)
+                except Exception:
+                    action_idx = _pick_greedy_action_from_obs(model, live_obs)
+            else:
+                action_idx = _pick_greedy_action_from_obs(model, live_obs)
             cancel_slot = 0
             if p == "BoardTargeting":
                 for a in state.get("legalActions") or []:
@@ -707,6 +824,7 @@ def main() -> None:
     ap.add_argument("--climb-seed-base", type=int, default=91000, help="Base seed for fresh climb attempts")
     ap.add_argument("--max-attempts-per-level", type=int, default=15)
     ap.add_argument("--keep-save", action="store_true", help="Keep updated game save instead of restoring backup")
+    ap.add_argument("--mcts-sims", type=int, default=32, help="IS-MCTS simulations per in-dungeon decision (0=greedy)")
     ap.add_argument("--max-steps", type=int, default=2000)
     ap.add_argument("--time-scale", type=float, default=8.0)
     args = ap.parse_args()
@@ -741,6 +859,7 @@ def main() -> None:
                             prestige=p_lvl,
                             hero_level=args.hero_level,
                             finish_screens=True,
+                            mcts_sims=args.mcts_sims,
                         )
                         results.append(r)
                         tag = "VICTORY" if r["victory"] else "defeat"
@@ -769,6 +888,7 @@ def main() -> None:
                         prestige=args.prestige,
                         hero_level=args.hero_level,
                         finish_screens=args.keep_save,
+                        mcts_sims=args.mcts_sims,
                     )
                     results.append(r)
                     print(
