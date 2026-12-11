@@ -577,7 +577,7 @@ def run_live_seed(
             guid = tile.get("guid") if isinstance(tile, dict) else board[slot_idx].get("guid")
             if guid:
                 seen = tile_seen_at.get(guid, time.monotonic())
-                rem = 0.42 - (time.monotonic() - seen)
+                rem = 0.65 - (time.monotonic() - seen)
                 if rem > 0.0:
                     time.sleep(rem)
 
@@ -910,18 +910,22 @@ def main() -> None:
                     for attempt in range(1, args.max_attempts_per_level + 1):
                         seed = seed_cursor
                         seed_cursor += 1
-                        r = run_live_seed(
-                            client,
-                            model,
-                            catalog,
-                            vocab,
-                            seed=seed,
-                            max_steps=args.max_steps,
-                            prestige=p_lvl,
-                            hero_level=args.hero_level,
-                            finish_screens=True,
-                            mcts_sims=args.mcts_sims,
-                        )
+                        try:
+                            r = run_live_seed(
+                                client,
+                                model,
+                                catalog,
+                                vocab,
+                                seed=seed,
+                                max_steps=args.max_steps,
+                                prestige=p_lvl,
+                                hero_level=args.hero_level,
+                                finish_screens=True,
+                                mcts_sims=args.mcts_sims,
+                            )
+                        except Exception as exc:
+                            print(f"[CLIMB P{p_lvl} attempt={attempt} seed={seed}] ERROR (retrying next seed): {exc}", flush=True)
+                            continue
                         results.append(r)
                         tag = "VICTORY" if r["victory"] else "defeat"
                         print(
