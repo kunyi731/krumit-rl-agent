@@ -403,6 +403,11 @@ def run_live_seed(
     obs = env.reset(seed=seed)
 
     client.new_run(hero="warrior", seed=seed, skip_map=True, prestige=prestige, hero_level=hero_level)
+    time.sleep(0.6)
+    st0 = client.get_state()
+    if st0.get("phase") == "MainMenu" and not st0.get("isBusy") and not (st0.get("legalActions") or []):
+        # Popping SummaryScreen from a previous run triggers GoToMainMenu(); re-issue new_run cleanly.
+        client.new_run(hero="warrior", seed=seed, skip_map=True, prestige=prestige, hero_level=hero_level)
     state = _auto_advance_live(client)
 
     steps = 0
