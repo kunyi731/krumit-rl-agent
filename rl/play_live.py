@@ -245,20 +245,24 @@ def run_live_seed(
 
     def _record_board_tiles(st: dict[str, Any]) -> None:
         now = time.monotonic()
-        board = st.get("board") or {}
-        for t in board.get("tiles") or []:
-            if isinstance(t, dict) and t.get("guid") and t["guid"] not in tile_seen_at:
-                tile_seen_at[t["guid"]] = now
+        board = (st.get("dungeon") or {}).get("board") or []
+        for entry in board:
+            if isinstance(entry, dict):
+                tile = entry.get("tile")
+                guid = tile.get("guid") if isinstance(tile, dict) else entry.get("guid")
+                if guid and guid not in tile_seen_at:
+                    tile_seen_at[guid] = now
 
     def _wait_tile_ready(st: dict[str, Any], slot_idx: int) -> None:
         # SpawnTileOnBoardTask attaches SelectTileOnBoardBehavior & ShowActionButtonsBehavior
         # via DelayedAction(0.3f) which defaults to WaitForSecondsRealtime(0.3f).
-        tiles = (st.get("board") or {}).get("tiles") or []
-        if 0 <= slot_idx < len(tiles) and isinstance(tiles[slot_idx], dict):
-            guid = tiles[slot_idx].get("guid")
+        board = (st.get("dungeon") or {}).get("board") or []
+        if 0 <= slot_idx < len(board) and isinstance(board[slot_idx], dict):
+            tile = board[slot_idx].get("tile")
+            guid = tile.get("guid") if isinstance(tile, dict) else board[slot_idx].get("guid")
             if guid:
                 seen = tile_seen_at.get(guid, time.monotonic())
-                rem = 0.40 - (time.monotonic() - seen)
+                rem = 0.42 - (time.monotonic() - seen)
                 if rem > 0.0:
                     time.sleep(rem)
 
