@@ -157,17 +157,32 @@ def _send_live_action(
             post_state = _auto_advance_live(client)
         return post_state
     post_state = _auto_advance_live(client)
+    debounced = act.get("type") in {
+        "open_shop",
+        "open_deck",
+        "close_shop",
+        "close_deck",
+        "continue_journey",
+        "confirm_belt",
+        "shop_buy",
+        "confirm_shop_buy",
+        "confirm_dungeon_complete",
+    }
     if expect_change and _compare_states(state, post_state) == []:
-        for _ in range(5):
-            time.sleep(0.25)
+        if debounced:
+            for _ in range(5):
+                time.sleep(0.25)
+                post_state = _auto_advance_live(client)
+                if _compare_states(state, post_state) != []:
+                    break
+                # Re-send in case Unity's 1.0s wall-clock DebounceHelper swallowed the click
+                client.act(act)
+                post_state = _auto_advance_live(client)
+                if _compare_states(state, post_state) != []:
+                    break
+        else:
+            time.sleep(0.15)
             post_state = _auto_advance_live(client)
-            if _compare_states(state, post_state) != []:
-                break
-            # Re-send in case Unity's 1.0s wall-clock DebounceHelper swallowed the click
-            client.act(act)
-            post_state = _auto_advance_live(client)
-            if _compare_states(state, post_state) != []:
-                break
     return post_state
 
 
@@ -226,8 +241,31 @@ def run_live_seed(
     steps = 0
     matched_steps = 0
     first_mismatch: str | None = None
+    tile_seen_at: dict[str, float] = {}
+
+    def _record_board_tiles(st: dict[str, Any]) -> None:
+        now = time.monotonic()
+        board = st.get("board") or {}
+        for t in board.get("tiles") or []:
+            if isinstance(t, dict) and t.get("guid") and t["guid"] not in tile_seen_at:
+                tile_seen_at[t["guid"]] = now
+
+    def _wait_tile_ready(st: dict[str, Any], slot_idx: int) -> None:
+        # SpawnTileOnBoardTask attaches SelectTileOnBoardBehavior & ShowActionButtonsBehavior
+        # via DelayedAction(0.3f) which defaults to WaitForSecondsRealtime(0.3f).
+        tiles = (st.get("board") or {}).get("tiles") or []
+        if 0 <= slot_idx < len(tiles) and isinstance(tiles[slot_idx], dict):
+            guid = tiles[slot_idx].get("guid")
+            if guid:
+                seen = tile_seen_at.get(guid, time.monotonic())
+                rem = 0.40 - (time.monotonic() - seen)
+                if rem > 0.0:
+                    time.sleep(rem)
+
+    _record_board_tiles(state)
 
     while steps < max_steps:
+        _record_board_tiles(state)
         p = state.get("phase")
         if p in ("RunOverVictory", "RunOverDefeat", "RunSummary"):
             diffs = _compare_states(env.sim.get_state(), state) if p != "RunSummary" else []
@@ -262,10 +300,12 @@ def run_live_seed(
         elif unified_board and p == "ActiveDungeonBoard":
             slot = int(act.get("slot", -1))
             if atype == "discard_board":
+                _wait_tile_ready(state, slot)
                 state = _send_live_action(client, state, {"type": "select_board", "slot": slot}, seed, steps)
                 if state.get("phase") == "BoardTileAcquireOrDiscard":
                     state = _send_live_action(client, state, {"type": "discard_tile"}, seed, steps)
             elif atype == "select_board":
+                _wait_tile_ready(state, slot)
                 pre_t = sim.dungeon.board.tiles[slot] if (sim.dungeon is not None and 0 <= slot < 9) else None
                 state = _send_live_action(client, state, act, seed, steps)
                 if pre_t is not None and not pre_t.is_monster and state.get("phase") == "BoardTileAcquireOrDiscard":
