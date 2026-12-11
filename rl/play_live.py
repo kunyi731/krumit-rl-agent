@@ -193,6 +193,18 @@ def _send_live_action(
         else:
             time.sleep(0.15)
             post_state = _auto_advance_live(client)
+    if act.get("type") in {
+        "pick_treasure",
+        "skip_treasure",
+        "pick_draft",
+        "skip_draft",
+        "pick_perk",
+        "skip_perk",
+        "continue_journey",
+        "cancel_battle",
+        "flee_battle",
+    } and post_state.get("phase") == prev_phase:
+        post_state = _wait_until_phase_leaves(client, prev_phase, timeout=10.0)
     return post_state
 
 
