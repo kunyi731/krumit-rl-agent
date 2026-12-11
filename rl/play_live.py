@@ -96,7 +96,12 @@ def _auto_advance_live(client: KrumitClient, max_hops: int = 32, initial_phase: 
             time.sleep(0.05)
             state = client.wait_until_ready(timeout=30.0)
             continue
-        state = client.wait_until_ready(timeout=30.0, initial_phase=p)
+        next_state = client.wait_until_ready(timeout=30.0, initial_phase=p)
+        if next_state.get("phase") == p:
+            # Handle 1.0s real-time DebounceHelper cooldown (e.g. TryBuyCurrentItem, DungeonCompletionView)
+            time.sleep(0.25)
+            next_state = client.wait_until_ready(timeout=30.0)
+        state = next_state
     return state
 
 
@@ -127,6 +132,7 @@ def _send_live_action(
     steps: int,
     *,
     expect_change: bool = True,
+    wait_for_phase: str | None = None,
 ) -> dict[str, Any]:
     prev_phase = state.get("phase")
     for attempt in range(4):
@@ -142,10 +148,26 @@ def _send_live_action(
 
     if act.get("type") in ("cancel_battle", "flee_battle"):
         time.sleep(0.08)
+    if wait_for_phase is not None:
+        deadline = time.monotonic() + 15.0
+        post_state = _auto_advance_live(client)
+        while post_state.get("phase") != wait_for_phase and time.monotonic() < deadline:
+            time.sleep(0.25)
+            client.act(act)
+            post_state = _auto_advance_live(client)
+        return post_state
     post_state = _auto_advance_live(client)
     if expect_change and _compare_states(state, post_state) == []:
-        time.sleep(0.15)
-        post_state = _auto_advance_live(client)
+        for _ in range(5):
+            time.sleep(0.25)
+            post_state = _auto_advance_live(client)
+            if _compare_states(state, post_state) != []:
+                break
+            # Re-send in case Unity's 1.0s wall-clock DebounceHelper swallowed the click
+            client.act(act)
+            post_state = _auto_advance_live(client)
+            if _compare_states(state, post_state) != []:
+                break
     return post_state
 
 
@@ -227,12 +249,16 @@ def run_live_seed(
         sim = env.sim
 
         if p == "BetweenDungeonHub" and atype in ("shop_buy", "shop_reroll", "deck_trash"):
-            pre_type = "open_shop" if atype in ("shop_buy", "shop_reroll") else "open_deck"
-            close_type = "close_shop" if atype in ("shop_buy", "shop_reroll") else "close_deck"
-            state = _send_live_action(client, state, {"type": pre_type}, seed, steps)
+            is_shop = atype in ("shop_buy", "shop_reroll")
+            pre_type = "open_shop" if is_shop else "open_deck"
+            sub_phase = "Shop" if is_shop else "DeckView"
+            close_type = "close_shop" if is_shop else "close_deck"
+            state = _send_live_action(client, state, {"type": pre_type}, seed, steps, wait_for_phase=sub_phase)
             state = _send_live_action(client, state, act, seed, steps)
             if state.get("phase") in ("Shop", "DeckView"):
-                state = _send_live_action(client, state, {"type": close_type}, seed, steps)
+                state = _send_live_action(
+                    client, state, {"type": close_type}, seed, steps, wait_for_phase="BetweenDungeonHub"
+                )
         elif unified_board and p == "ActiveDungeonBoard":
             slot = int(act.get("slot", -1))
             if atype == "discard_board":
