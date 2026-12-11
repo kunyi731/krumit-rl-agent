@@ -186,6 +186,20 @@ def _send_live_action(
     return post_state
 
 
+def _wait_until_phase_leaves(
+    client: KrumitClient,
+    old_phase: str | None,
+    timeout: float = 10.0,
+) -> dict[str, Any]:
+    """Wait (without re-sending) until live phase leaves old_phase."""
+    deadline = time.monotonic() + timeout
+    st = _auto_advance_live(client, initial_phase=old_phase)
+    while st.get("phase") == old_phase and time.monotonic() < deadline:
+        time.sleep(0.05)
+        st = _auto_advance_live(client, initial_phase=old_phase)
+    return st
+
+
 def _finish_run_over_screens(client: KrumitClient, max_hops: int = 16) -> dict[str, Any]:
     """Advance RunOverVictory/RunOverDefeat -> PrestigeUnlocked -> RunSummary -> Menu
     so the real game calls RunManager.RecordRun and flushes runs.json + save0.json."""
@@ -306,14 +320,22 @@ def run_live_seed(
             if atype == "discard_board":
                 _wait_tile_ready(state, slot)
                 state = _send_live_action(client, state, {"type": "select_board", "slot": slot}, seed, steps)
+                if state.get("phase") == "ActiveDungeonBoard":
+                    state = _wait_until_phase_leaves(client, "ActiveDungeonBoard", timeout=5.0)
                 if state.get("phase") == "BoardTileAcquireOrDiscard":
                     state = _send_live_action(client, state, {"type": "discard_tile"}, seed, steps)
+                    if state.get("phase") == "BoardTileAcquireOrDiscard":
+                        state = _wait_until_phase_leaves(client, "BoardTileAcquireOrDiscard", timeout=5.0)
             elif atype == "select_board":
                 _wait_tile_ready(state, slot)
                 pre_t = sim.dungeon.board.tiles[slot] if (sim.dungeon is not None and 0 <= slot < 9) else None
                 state = _send_live_action(client, state, act, seed, steps)
+                if pre_t is not None and state.get("phase") == "ActiveDungeonBoard":
+                    state = _wait_until_phase_leaves(client, "ActiveDungeonBoard", timeout=5.0)
                 if pre_t is not None and not pre_t.is_monster and state.get("phase") == "BoardTileAcquireOrDiscard":
                     state = _send_live_action(client, state, {"type": "acquire_tile"}, seed, steps)
+                    if state.get("phase") == "BoardTileAcquireOrDiscard":
+                        state = _wait_until_phase_leaves(client, "BoardTileAcquireOrDiscard", timeout=5.0)
             elif atype in ("confirm_belt", "toggle_belt"):
                 conflicts = _find_clearable_conflicts_on_board(sim, slot) or []
                 for cs in conflicts:
@@ -321,6 +343,8 @@ def run_live_seed(
                 if atype == "confirm_belt":
                     if sim.dungeon is not None and not sim.dungeon.belt.is_slot_selected(slot):
                         state = _send_live_action(client, state, {"type": "toggle_belt", "slot": slot}, seed, steps)
+                        if state.get("phase") == "ActiveDungeonBoard":
+                            state = _wait_until_phase_leaves(client, "ActiveDungeonBoard", timeout=5.0)
                     if state.get("phase") == "BoardBeltConfirm":
                         state = _send_live_action(client, state, act, seed, steps)
                 else:
