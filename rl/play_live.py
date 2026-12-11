@@ -608,6 +608,7 @@ def run_live_seed(
     seen_in_dungeon_guids: set[str] = set()
     seen_in_dungeon_ids: Counter[str] = Counter()
     tracked_dungeon_idx: int = -1
+    dungeon_entered_at: float = 0.0
     live_cancelled_battle_slots: set[int] = set()
     live_recent_toggle_states: set[tuple[str, int, tuple[int, ...]]] = set()
     live_reversible_steps: int = 0
@@ -616,11 +617,12 @@ def run_live_seed(
     live_cached_shop_dungeon: int = -1
 
     def _record_board_tiles(st: dict[str, Any]) -> None:
-        nonlocal tracked_dungeon_idx
+        nonlocal tracked_dungeon_idx, dungeon_entered_at
         now = time.monotonic()
         d_idx = int((st.get("meta") or {}).get("currentDungeonIndex", -1))
         if d_idx != tracked_dungeon_idx and st.get("dungeon") is not None:
             tracked_dungeon_idx = d_idx
+            dungeon_entered_at = now
             seen_in_dungeon_guids.clear()
             seen_in_dungeon_ids.clear()
             live_cancelled_battle_slots.clear()
@@ -641,14 +643,18 @@ def run_live_seed(
 
     def _wait_tile_ready(st: dict[str, Any], slot_idx: int) -> None:
         # SpawnTileOnBoardTask attaches SelectTileOnBoardBehavior & ShowActionButtonsBehavior
-        # via DelayedAction(0.3f) which defaults to WaitForSecondsRealtime(0.3f).
+        # via DelayedAction(0.3f) AFTER StartExecuteAnimation finishes (which can take >0.65s
+        # on D8 initial spawns with Poison/Burn animations).
         board = (st.get("dungeon") or {}).get("board") or []
         if 0 <= slot_idx < len(board) and isinstance(board[slot_idx], dict):
             tile = board[slot_idx].get("tile")
             guid = tile.get("guid") if isinstance(tile, dict) else board[slot_idx].get("guid")
             if guid:
-                seen = tile_seen_at.get(guid, time.monotonic())
-                rem = 0.65 - (time.monotonic() - seen)
+                now = time.monotonic()
+                seen = tile_seen_at.get(guid, now)
+                rem_tile = 1.35 - (now - seen)
+                rem_dung = 1.35 - (now - dungeon_entered_at) if dungeon_entered_at > 0.0 else 0.0
+                rem = max(rem_tile, rem_dung)
                 if rem > 0.0:
                     time.sleep(rem)
 
