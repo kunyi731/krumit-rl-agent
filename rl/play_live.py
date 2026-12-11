@@ -349,6 +349,51 @@ def _sync_sim_from_live(
         if new_perks:
             d.hero.perks = new_perks
 
+    def _apply_monster_live(cur: Any, m_info: dict[str, Any]) -> None:
+        if m_info.get("hp") is not None:
+            cur.hp.current = int(m_info["hp"])
+        if m_info.get("maxHp") is not None:
+            cur.hp.max = int(m_info["maxHp"])
+        if m_info.get("block") is not None:
+            cur.block = int(m_info["block"])
+        if m_info.get("armor") is not None:
+            cur.armor = int(m_info["armor"])
+        if isinstance(m_info.get("buffs"), list):
+            cur.buffs = {
+                str(b["id"]): Buff(
+                    buff_id=str(b["id"]),
+                    name=str(b.get("name", b["id"])),
+                    level=int(b.get("level", 1)),
+                    is_buff=bool(b.get("isBuff", True)),
+                )
+                for b in m_info["buffs"]
+                if isinstance(b, dict) and b.get("id")
+            }
+        atk_live = m_info.get("currentAttack")
+        if isinstance(atk_live, dict) and getattr(cur, "attacks", None):
+            l_name = str(atk_live.get("name") or "")
+            l_dmg = int(atk_live.get("damage", 0))
+            l_arm = int(atk_live.get("armor", 0))
+            l_heal = int(atk_live.get("healing", 0))
+            matched_idx = None
+            for idx, a_obj in enumerate(cur.attacks):
+                if (
+                    str(a_obj.name or "") == l_name
+                    and int(a_obj.damage) == l_dmg
+                    and int(a_obj.armor) == l_arm
+                    and int(a_obj.healing_raw) == l_heal
+                ):
+                    matched_idx = idx
+                    break
+            if matched_idx is None:
+                for idx, a_obj in enumerate(cur.attacks):
+                    if int(a_obj.damage) == l_dmg and int(a_obj.armor) == l_arm and int(a_obj.healing_raw) == l_heal:
+                        matched_idx = idx
+                        break
+            if matched_idx is not None:
+                cur.attack_index = matched_idx
+                cur.current_attack = cur.attacks[matched_idx].clone()
+
     board_live = d_live.get("board") or []
     for i in range(min(9, len(board_live))):
         entry = board_live[i]
@@ -368,27 +413,8 @@ def _sync_sim_from_live(
                 cur = None
         if cur is not None:
             if cur.is_monster:
-                if tl.get("hp") is not None:
-                    cur.hp.current = int(tl["hp"])
-                if tl.get("maxHp") is not None:
-                    cur.hp.max = int(tl["maxHp"])
-                if tl.get("block") is not None:
-                    cur.block = int(tl["block"])
-                if tl.get("armor") is not None:
-                    cur.armor = int(tl["armor"])
-                if tl.get("currentAttackIndex") is not None and cur.attacks:
-                    cur.attack_index = int(tl["currentAttackIndex"]) % len(cur.attacks)
-                if isinstance(tl.get("buffs"), list):
-                    cur.buffs = {
-                        str(b["id"]): Buff(
-                            buff_id=str(b["id"]),
-                            name=str(b.get("name", b["id"])),
-                            level=int(b.get("level", 1)),
-                            is_buff=bool(b.get("isBuff", True)),
-                        )
-                        for b in tl["buffs"]
-                        if isinstance(b, dict) and b.get("id")
-                    }
+                m_info = tl.get("monster") if isinstance(tl.get("monster"), dict) else tl
+                _apply_monster_live(cur, m_info)
             d.board.tiles[i] = cur
 
     belt_live = (d_live.get("belt") or {}).get("slots") or []
@@ -451,15 +477,7 @@ def _sync_sim_from_live(
         d.battle = bs
         mon_sum = b_live.get("monster")
         if isinstance(mon_sum, dict) and 0 <= mslot < 9 and d.board.tiles[mslot] is not None:
-            m = d.board.tiles[mslot]
-            if mon_sum.get("hp") is not None:
-                m.hp.current = int(mon_sum["hp"])
-            if mon_sum.get("maxHp") is not None:
-                m.hp.max = int(mon_sum["maxHp"])
-            if mon_sum.get("block") is not None:
-                m.block = int(mon_sum["block"])
-            if mon_sum.get("armor") is not None:
-                m.armor = int(mon_sum["armor"])
+            _apply_monster_live(d.board.tiles[mslot], mon_sum)
     else:
         d.battle = None
     return True
@@ -660,13 +678,19 @@ def run_live_seed(
                 )
 
             m = live_obs["action_mask"].copy()
-            if p == "ActiveDungeonBoard" and live_cancelled_battle_slots:
-                m2 = m.copy()
-                for s in live_cancelled_battle_slots:
-                    if 0 <= s < 9:
-                        m2[s] = False
-                if m2.any():
-                    m = m2
+            if p == "ActiveDungeonBoard":
+                if live_cancelled_battle_slots:
+                    m2 = m.copy()
+                    for s in live_cancelled_battle_slots:
+                        if 0 <= s < 9:
+                            m2[s] = False
+                    if m2.any():
+                        m = m2
+                if live_reversible_steps >= 6:
+                    m2 = m.copy()
+                    m2[17:21] = False
+                    if m2.any():
+                        m = m2
             if p == "ActiveBattle":
                 mslot_cur = int(((state.get("dungeon") or {}).get("battle") or {}).get("monsterSlot", -1))
                 sel_now = {
@@ -762,6 +786,7 @@ def run_live_seed(
                         state = _send_live_action(client, state, act, seed, steps)
                 else:
                     state = _send_live_action(client, state, act, seed, steps)
+                    live_reversible_steps += 1
                 live_cancelled_battle_slots.clear()
             else:
                 state = _send_live_action(client, state, act, seed, steps)
