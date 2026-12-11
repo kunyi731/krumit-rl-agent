@@ -519,6 +519,24 @@ def _sync_sim_from_live(
                     pass
         if len(rebuilt) > live_deck_count:
             rebuilt = rebuilt[:live_deck_count]
+        nt_live = d_live.get("nextTile")
+        if isinstance(nt_live, dict) and nt_live.get("id") and live_deck_count > 0:
+            nt_id = str(nt_live["id"])
+            idx_m = next((i for i, t_obj in enumerate(rebuilt) if t_obj.id == nt_id), None)
+            if idx_m is not None:
+                nt_obj = rebuilt.pop(idx_m)
+            else:
+                try:
+                    nt_obj = sim._make_tile(nt_id)
+                except Exception:
+                    nt_obj = None
+                if nt_obj is not None and len(rebuilt) >= live_deck_count:
+                    rebuilt.pop()
+            if nt_obj is not None:
+                if nt_obj.is_monster:
+                    m_info = nt_live.get("monster") if isinstance(nt_live.get("monster"), dict) else nt_live
+                    _apply_monster_live(nt_obj, m_info)
+                rebuilt.insert(0, nt_obj)
         d.dungeon_deck = rebuilt
 
     b_live = d_live.get("battle")
@@ -794,7 +812,8 @@ def run_live_seed(
             live_obs["action_mask"] = m
             if synced_ok and mcts_player is not None and p in SEARCH_PHASES:
                 try:
-                    action_idx, _, _ = mcts_player.search(env, obs=live_obs, keep_first=False)
+                    has_live_nt = isinstance((state.get("dungeon") or {}).get("nextTile"), dict)
+                    action_idx, _, _ = mcts_player.search(env, obs=live_obs, keep_first=has_live_nt)
                 except Exception:
                     action_idx = _pick_greedy_action_from_obs(model, live_obs, phase=p)
             else:

@@ -1412,14 +1412,19 @@ class KrumitSimulator:
                 if det.buff_id is not None:
                     apply_buff_to_unit(self, d.hero, create_buff(det.buff_id, det.buff_level))
 
+        # In Unity AttackEnemyTask, ExhaustTileTask queues RemoveTileInBeltTask asynchronously,
+        # so last-charge armor (SpikedShield, Thorny, OniguardHelm) is still active for
+        # OnAfterEnemyAttack and GetThornsAmount() during this attack resolution.
+        pre_exhaust_thorns = get_hero_thorns(self)
+        pre_exhaust_oniguard = sum(1 for t in d.belt.active_tiles() if "OniguardHelm" in t.effect_ids)
+
         if does_nonzero_attack:
             for t in list(selected_belt_tiles):
                 if t.is_item and t.item_type == "Armor":
                     self._exhaust_tile(t)
             # OnAfterEnemyAttack: OniguardHelm heals BaseAttack, Chill freezes monster
-            for t in list(d.belt.active_tiles()):
-                if "OniguardHelm" in t.effect_ids:
-                    self._heal_hero(get_hero_base_attack(self))
+            for _ in range(pre_exhaust_oniguard):
+                self._heal_hero(get_hero_base_attack(self))
             for perk in d.hero.perks:
                 if perk.id == "Chill" and perk.chill_can_use:
                     if any(det.type == "Damage" for det in atk.details):
@@ -1438,8 +1443,8 @@ class KrumitSimulator:
 
         self._unit_after_attack(monster)
 
-        # Thorns
-        thorns = get_hero_thorns(self)
+        # Thorns (uses pre_exhaust_thorns since RemoveTileInBeltTask runs after AttackEnemyTask)
+        thorns = max(pre_exhaust_thorns, get_hero_thorns(self))
         if thorns > 0 and atk.damage > 0 and monster.hp.current > 0:
             self._deal_damage_to_monster(monster, True, thorns, is_piercing=True, damage_type="Thorns", process_death=False)
 

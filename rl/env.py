@@ -1337,6 +1337,12 @@ def encode_state_dict(
             aid = _action_to_id(act)
             if aid is not None:
                 action_mask[aid] = True
+        # Real Krumit's Tale requires picking a MintBox treasure / Perk (Cancel only bounces
+        # back to PostDungeonRewardHub without consuming the reward).
+        if phase == "MintBoxReward" and action_mask[46:49].any():
+            action_mask[49] = False
+        elif phase == "PerkSelection" and action_mask[50:54].any():
+            action_mask[54] = False
         if unified_board and phase == "ActiveBattle" and dungeon is not None:
             if unified_belt_mask_info is not None:
                 for j in unified_belt_mask_info["battle_toggle_disable"]:
@@ -1934,6 +1940,10 @@ class KrumitRLEnv:
                 aid = _action_to_id(act)
                 if aid is not None:
                     mask[aid] = True
+            if p == "MintBoxReward" and mask[46:49].any():
+                mask[49] = False
+            elif p == "PerkSelection" and mask[50:54].any():
+                mask[54] = False
             if self.unified_board and p == "ActiveBattle" and d is not None:
                 belt_info = self._unified_belt_mask_info()
                 if belt_info is not None:
@@ -2398,9 +2408,9 @@ class KrumitRLEnv:
             not terminated
             and not truncated
             and self.sim.phase == "ActiveDungeonBoard"
-            and 5 <= cur_idx <= 8
+            and 2 <= cur_idx <= 8
             and self.sim.dungeon is not None
-            and self.sim.dungeon.hero.hp.current >= 4
+            and self.sim.dungeon.hero.hp.current >= 3
         ):
             for bt in self.sim.dungeon.board.tiles:
                 if (
@@ -2415,7 +2425,7 @@ class KrumitRLEnv:
 
         boss_cleared_id: Optional[str] = (
             prev_active_boss_id
-            if (delta_dc > 0 and prev_active_boss_id is not None and 5 <= prev_idx <= 8)
+            if (delta_dc > 0 and prev_active_boss_id is not None and 2 <= prev_idx <= 8)
             else None
         )
         boss_died_id: Optional[str] = None

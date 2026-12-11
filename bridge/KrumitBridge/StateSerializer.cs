@@ -737,11 +737,22 @@ namespace KrumitBridge
                 catch { activeUnit = d.Hero; }
             }
 
+            Tile nextCard = null;
+            try
+            {
+                if (d.DungeonDeck?.Cards != null && d.DungeonDeck.Cards.Count > 0)
+                {
+                    nextCard = d.DungeonDeck.Cards[0];
+                }
+            }
+            catch { }
+
             return new
             {
                 gold = d.Gold,
                 areInitialTasksCompleted = d.AreInitialTasksCompleted,
                 dungeonDeckCount = d.DungeonDeck?.Cards?.Count ?? 0,
+                nextTile = nextCard != null ? SerializeTileCore(nextCard) : null,
                 queuedTilesCount = d.QueuedTilesToAdd?.Count ?? 0,
                 hero = d.Hero == null ? null : SerializeHeroSummary(d, belt, activeUnit),
                 board = boardList,
@@ -769,7 +780,18 @@ namespace KrumitBridge
             try { if (d.Belt?.Tiles != null) maxHp = h.MaxHp; } catch { }
 
             int attack = h.Attack?.Current ?? 0;
-            try { if (CurrentRun.Meta?.Hero != null) attack = HeroUtil.GetBaseAttack(h); } catch { }
+            try
+            {
+                if (d.Hero?.Perks != null)
+                {
+                    attack = (h.Attack?.Current ?? 0) + Effect.TotalDamageAmount();
+                }
+                else if (CurrentRun.Meta?.Hero != null)
+                {
+                    attack = HeroUtil.GetBaseAttack(h);
+                }
+            }
+            catch { }
 
             int block = 0;
             try { block = h.BlockAmount; } catch { }

@@ -1320,7 +1320,19 @@ def train(args: argparse.Namespace) -> None:
                         m_pg2 = -madv * torch.clamp(m_ratio, 1.0 - args.clip_coef, 1.0 + args.clip_coef)
                         m_pg = torch.max(m_pg1, m_pg2).mean()
 
-                        m_loss = args.macro_coef * (m_pg - ent_coef_macro * m_ent.mean())
+                        m_kl_term = 0.0
+                        if ref_model is not None and current_kl_ref_coef > 0.0:
+                            m_mask = mo["action_mask"][:, : model.num_actions].bool()
+                            with torch.no_grad():
+                                r_logits_m, _ = ref_model(mo)
+                                r_lp_m = torch.log_softmax(r_logits_m.masked_fill(~m_mask, -1e9), dim=-1)
+                                r_p_m = torch.where(m_mask, r_lp_m.exp(), torch.zeros_like(r_lp_m))
+                                r_lp_m = torch.where(m_mask, r_lp_m, torch.zeros_like(r_lp_m))
+                            c_lp_m = torch.log_softmax(m_logits.masked_fill(~m_mask, -1e9), dim=-1)
+                            c_lp_m = torch.where(m_mask, c_lp_m, torch.zeros_like(c_lp_m))
+                            m_kl_term = current_kl_ref_coef * (r_p_m * (r_lp_m - c_lp_m)).sum(dim=-1).clamp(min=0.0).mean()
+
+                        m_loss = args.macro_coef * (m_pg - ent_coef_macro * m_ent.mean()) + m_kl_term
 
                         optimizer.zero_grad()
                         m_loss.backward()
@@ -1369,9 +1381,12 @@ def train(args: argparse.Namespace) -> None:
                 and (update % args.exit_every == 0)
             ):
                 pool_data = vec_env.export_fdr_pool()
-                boss_snaps: list[dict[str, Any]] = []
-                for bid, blist in (pool_data.get("boss_pools") or {}).items():
-                    boss_snaps.extend(blist)
+                boss_pools_map = {
+                    bid: list(blist)
+                    for bid, blist in (pool_data.get("boss_pools") or {}).items()
+                    if blist
+                }
+                boss_fails_map = pool_data.get("boss_failure_counts") or {}
                 late_tier_snaps: list[dict[str, Any]] = []
                 early_tier_snaps: list[dict[str, Any]] = []
                 pools_by_t = pool_data.get("pools") or {}
@@ -1381,12 +1396,18 @@ def train(args: argparse.Namespace) -> None:
                         late_tier_snaps.extend(t_list)
                     else:
                         early_tier_snaps.extend(t_list)
-                rng.shuffle(boss_snaps)
                 rng.shuffle(late_tier_snaps)
                 rng.shuffle(early_tier_snaps)
                 cand_snaps: list[dict[str, Any] | None] = []
-                n_boss_target = min(len(boss_snaps), max(1, int(0.6 * args.exit_episodes)))
-                cand_snaps.extend(boss_snaps[:n_boss_target])
+                n_boss_target = max(1, int(0.65 * args.exit_episodes)) if boss_pools_map else 0
+                if boss_pools_map and n_boss_target > 0:
+                    bids = sorted(boss_pools_map.keys())
+                    weights = np.array([float(boss_fails_map.get(b, 0.0)) + 5.0 for b in bids], dtype=np.float64)
+                    probs = weights / weights.sum()
+                    for _ in range(n_boss_target):
+                        chosen_b = str(rng.choice(bids, p=probs))
+                        blist = boss_pools_map[chosen_b]
+                        cand_snaps.append(blist[int(rng.integers(0, len(blist)))])
                 rem_needed = max(0, args.exit_episodes - len(cand_snaps))
                 cand_snaps.extend(late_tier_snaps[:rem_needed])
                 if len(cand_snaps) < args.exit_episodes:

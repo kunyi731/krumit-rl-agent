@@ -848,6 +848,9 @@ def get_hero_base_attack(sim: KrumitSimulator) -> int:
         elif pid == "MartialArtist":
             has_melee = any(t.is_melee_weapon for t in d.belt.active_tiles())
             atk += -1 if has_melee else 1
+        elif pid == "Elementalist":
+            if m is not None and ("Burn" in m.buffs or "Poison" in m.buffs or "Frozen" in m.buffs):
+                atk += 1
     return atk
 
 
