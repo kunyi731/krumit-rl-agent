@@ -19,9 +19,9 @@ import numpy as np
 import torch
 
 from client.krumit_client import KrumitClient, launch_headless_game
-from rl.env import _find_clearable_conflicts_on_board, decode_action_id, encode_state_dict
+from rl.env import KrumitRLEnv, _find_clearable_conflicts_on_board
 from rl.ismcts import load_model
-from sim import Catalog, KrumitSimulator
+from sim import Catalog
 from rl.vocab import get_default_vocab
 from tests.test_replay_parity import _compare_states
 
@@ -63,9 +63,9 @@ def restore_save_dir(backup_path: Path) -> None:
     print(f"[Restore] Restored {backup_path} -> {SAVE_DIR}", flush=True)
 
 
-def _auto_advance_both(client: KrumitClient, sim: KrumitSimulator, max_hops: int = 32) -> dict[str, Any]:
-    """Advance forced / zero-choice UI phases identically in live game and sim."""
-    state = client.wait_until_ready(timeout=30.0)
+def _auto_advance_live(client: KrumitClient, max_hops: int = 32, initial_phase: str | None = None) -> dict[str, Any]:
+    """Advance forced / zero-choice UI phases on the live Unity client only."""
+    state = client.wait_until_ready(timeout=30.0, initial_phase=initial_phase)
     for _ in range(max_hops):
         p = state.get("phase")
         if p in ("RunOverVictory", "RunOverDefeat", "RunSummary"):
@@ -94,67 +94,20 @@ def _auto_advance_both(client: KrumitClient, sim: KrumitSimulator, max_hops: int
         resp = client.act(act)
         if not resp.get("ok"):
             time.sleep(0.05)
-            state = client.wait_until_ready()
+            state = client.wait_until_ready(timeout=30.0)
             continue
-        sim_legal = sim.legal_actions() if sim.phase not in ("RunOverVictory", "RunOverDefeat") else []
-        if sim.phase == p or any(a["type"] == act["type"] for a in sim_legal):
-            sim.step(act)
         state = client.wait_until_ready(timeout=30.0, initial_phase=p)
     return state
 
 
-def _advance_sim_forced(sim: KrumitSimulator) -> None:
-    for _ in range(32):
-        p = sim.phase
-        if p in ("RunOverVictory", "RunOverDefeat"):
-            return
-        if p in FORCED_ACTION_PHASES:
-            sim.step(FORCED_ACTION_PHASES[p])
-        elif p == "PostDungeonRewardHub":
-            types = {a["type"] for a in sim.legal_actions()}
-            if "open_treasure" in types:
-                sim.step({"type": "open_treasure"})
-            elif "open_perk" in types:
-                sim.step({"type": "open_perk"})
-            else:
-                return
-        elif p == "ShopBuyConfirm":
-            types = {a["type"] for a in sim.legal_actions()}
-            if "confirm_shop_buy" in types:
-                sim.step({"type": "confirm_shop_buy"})
-            elif "cancel_shop_buy" in types:
-                sim.step({"type": "cancel_shop_buy"})
-            else:
-                return
-        else:
-            return
-
-
-def _pick_greedy_action(
+def _pick_greedy_action_from_obs(
     model: torch.nn.Module,
-    state: dict[str, Any],
-    catalog: Catalog,
-    vocab: Any,
-    hub_shop_items: list[dict[str, Any] | None] | None = None,
-    unified_hub: bool = False,
-    unified_board: bool = False,
-) -> tuple[int, dict[str, Any]]:
-    obs = encode_state_dict(
-        state,
-        catalog=catalog,
-        vocab=vocab,
-        hub_shop_items=hub_shop_items,
-        unified_hub=unified_hub,
-        unified_board=unified_board,
-    )
+    obs: dict[str, np.ndarray],
+) -> int:
     n_act = int(getattr(model, "num_actions", len(obs["action_mask"])))
     mask = obs["action_mask"][:n_act]
     if not mask.any():
-        legal = state.get("legalActions") or []
-        if not legal:
-            raise RuntimeError(f"No legal actions in phase={state.get('phase')}")
-        return -1, legal[0]
-
+        raise RuntimeError("No legal actions in obs action_mask")
     tensors = {
         k: torch.from_numpy(np.asarray(v)).unsqueeze(0)
         for k, v in obs.items()
@@ -163,40 +116,37 @@ def _pick_greedy_action(
         logits, _ = model(tensors)
         logits_np = logits[0].cpu().numpy()[:n_act]
     logits_np = np.where(mask, logits_np, -1e18)
-    action_idx = int(np.argmax(logits_np))
-
-    cancel_slot = 0
-    if state.get("phase") == "BoardTargeting":
-        for a in state.get("legalActions") or []:
-            if a.get("type") == "cancel_target":
-                cancel_slot = int(a.get("slot", 0))
-                break
-    return action_idx, decode_action_id(action_idx, phase=state.get("phase"), cancel_target_slot=cancel_slot)
+    return int(np.argmax(logits_np))
 
 
-def _step_live_and_sim(
+def _send_live_action(
     client: KrumitClient,
-    sim: KrumitSimulator,
     state: dict[str, Any],
     act: dict[str, Any],
     seed: int,
     steps: int,
-) -> tuple[dict[str, Any], bool]:
-    resp = client.act(act)
-    if not resp.get("ok"):
+    *,
+    expect_change: bool = True,
+) -> dict[str, Any]:
+    prev_phase = state.get("phase")
+    for attempt in range(4):
+        resp = client.act(act)
+        if resp.get("ok"):
+            break
         err = str(resp.get("error", ""))
-        if "busy" in err.lower() or "invalid action" in err.lower():
-            time.sleep(0.05)
-            return _auto_advance_both(client, sim), False
-        raise RuntimeError(f"Live /act failed at seed={seed} step={steps}: {resp}")
+        if ("busy" in err.lower() or "invalid action" in err.lower()) and attempt < 3:
+            time.sleep(0.08)
+            state = _auto_advance_live(client)
+            continue
+        raise RuntimeError(f"Live /act failed at seed={seed} step={steps} act={act}: {resp}")
 
-    sim.step(act)
-    _advance_sim_forced(sim)
-    post_state = _auto_advance_both(client, sim)
-    if _compare_states(state, post_state) == []:
+    if act.get("type") in ("cancel_battle", "flee_battle"):
+        time.sleep(0.08)
+    post_state = _auto_advance_live(client)
+    if expect_change and _compare_states(state, post_state) == []:
         time.sleep(0.15)
-        post_state = _auto_advance_both(client, sim)
-    return post_state, True
+        post_state = _auto_advance_live(client)
+    return post_state
 
 
 def _finish_run_over_screens(client: KrumitClient, max_hops: int = 16) -> dict[str, Any]:
@@ -236,16 +186,21 @@ def run_live_seed(
     hero_level: int = 5,
     finish_screens: bool = False,
 ) -> dict[str, Any]:
-    client.new_run(hero="warrior", seed=seed, skip_map=True, prestige=prestige, hero_level=hero_level)
-    sim = KrumitSimulator(catalog=catalog, hero_level=hero_level, prestige_level=prestige)
-    sim.reset(seed=seed, hero="warrior", hero_level=hero_level, prestige_level=prestige)
-    _advance_sim_forced(sim)
-
-    state = _auto_advance_both(client, sim)
-    # Sync sim forced transitions if live had extra/fewer modals
-    _advance_sim_forced(sim)
-
     unified_board = int(getattr(model, "num_actions", 96)) == 105
+    env = KrumitRLEnv(
+        catalog=catalog,
+        vocab=vocab,
+        hero_level=hero_level,
+        prestige_level=prestige,
+        max_steps=max_steps,
+        unified_hub=True,
+        unified_board=unified_board,
+    )
+    obs = env.reset(seed=seed)
+
+    client.new_run(hero="warrior", seed=seed, skip_map=True, prestige=prestige, hero_level=hero_level)
+    state = _auto_advance_live(client)
+
     steps = 0
     matched_steps = 0
     first_mismatch: str | None = None
@@ -253,114 +208,66 @@ def run_live_seed(
     while steps < max_steps:
         p = state.get("phase")
         if p in ("RunOverVictory", "RunOverDefeat", "RunSummary"):
-            diffs = _compare_states(sim.get_state(), state) if p != "RunSummary" else []
+            diffs = _compare_states(env.sim.get_state(), state) if p != "RunSummary" else []
             if diffs and first_mismatch is None:
                 first_mismatch = f"terminal step {steps}: {diffs}"
             elif not diffs:
                 matched_steps += 1
             break
 
-        diffs = _compare_states(sim.get_state(), state)
+        diffs = _compare_states(env.sim.get_state(), state)
         if diffs and first_mismatch is None:
             first_mismatch = f"step {steps} pre-action: {diffs}"
         elif not diffs:
             matched_steps += 1
 
-        hub_shop_items = None
-        if p == "BetweenDungeonHub":
-            client.act({"type": "open_shop"})
-            sim.step({"type": "open_shop"})
-            shop_state = client.wait_until_ready(initial_phase=p)
-            hub_shop_items = (shop_state.get("screenData") or {}).get("items")
-            client.act({"type": "close_shop"})
-            sim.step({"type": "close_shop"})
-            state = client.wait_until_ready(initial_phase="Shop")
-
-        _, act = _pick_greedy_action(
-            model,
-            state,
-            catalog,
-            vocab,
-            hub_shop_items=hub_shop_items,
-            unified_hub=(p == "BetweenDungeonHub"),
-            unified_board=unified_board,
-        )
+        action_idx = _pick_greedy_action_from_obs(model, obs)
+        act = env.decode_action(action_idx)
         atype = act.get("type")
+        sim = env.sim
+
         if p == "BetweenDungeonHub" and atype in ("shop_buy", "shop_reroll", "deck_trash"):
             pre_type = "open_shop" if atype in ("shop_buy", "shop_reroll") else "open_deck"
             close_type = "close_shop" if atype in ("shop_buy", "shop_reroll") else "close_deck"
-            client.act({"type": pre_type})
-            sim.step({"type": pre_type})
-            state = _auto_advance_both(client, sim)
-
-            resp = client.act(act)
-            if not resp.get("ok"):
-                raise RuntimeError(f"Live unified hub /act failed at seed={seed} step={steps}: {resp}")
-            sim.step(act)
-            _advance_sim_forced(sim)
-            state = _auto_advance_both(client, sim)
-
+            state = _send_live_action(client, state, {"type": pre_type}, seed, steps)
+            state = _send_live_action(client, state, act, seed, steps)
             if state.get("phase") in ("Shop", "DeckView"):
-                client.act({"type": close_type})
-                sim.step({"type": close_type})
-                _advance_sim_forced(sim)
-                state = _auto_advance_both(client, sim)
-            steps += 1
-            continue
-
-        if unified_board and p == "ActiveDungeonBoard":
+                state = _send_live_action(client, state, {"type": close_type}, seed, steps)
+        elif unified_board and p == "ActiveDungeonBoard":
             slot = int(act.get("slot", -1))
             if atype == "discard_board":
-                state, ok = _step_live_and_sim(client, sim, state, {"type": "select_board", "slot": slot}, seed, steps)
-                if not ok:
-                    continue
+                state = _send_live_action(client, state, {"type": "select_board", "slot": slot}, seed, steps)
                 if state.get("phase") == "BoardTileAcquireOrDiscard":
-                    state, _ = _step_live_and_sim(client, sim, state, {"type": "discard_tile"}, seed, steps)
-                steps += 1
-                continue
-            if atype == "select_board":
+                    state = _send_live_action(client, state, {"type": "discard_tile"}, seed, steps)
+            elif atype == "select_board":
                 pre_t = sim.dungeon.board.tiles[slot] if (sim.dungeon is not None and 0 <= slot < 9) else None
-                state, ok = _step_live_and_sim(client, sim, state, act, seed, steps)
-                if not ok:
-                    continue
+                state = _send_live_action(client, state, act, seed, steps)
                 if pre_t is not None and not pre_t.is_monster and state.get("phase") == "BoardTileAcquireOrDiscard":
-                    state, _ = _step_live_and_sim(client, sim, state, {"type": "acquire_tile"}, seed, steps)
-                steps += 1
-                continue
-            if atype in ("confirm_belt", "toggle_belt"):
+                    state = _send_live_action(client, state, {"type": "acquire_tile"}, seed, steps)
+            elif atype in ("confirm_belt", "toggle_belt"):
                 conflicts = _find_clearable_conflicts_on_board(sim, slot) or []
                 for cs in conflicts:
-                    state, ok = _step_live_and_sim(client, sim, state, {"type": "toggle_belt", "slot": cs}, seed, steps)
-                    if not ok:
-                        break
+                    state = _send_live_action(client, state, {"type": "toggle_belt", "slot": cs}, seed, steps)
                 if atype == "confirm_belt":
                     if sim.dungeon is not None and not sim.dungeon.belt.is_slot_selected(slot):
-                        state, ok = _step_live_and_sim(client, sim, state, {"type": "toggle_belt", "slot": slot}, seed, steps)
-                        if not ok:
-                            continue
+                        state = _send_live_action(client, state, {"type": "toggle_belt", "slot": slot}, seed, steps)
                     if state.get("phase") == "BoardBeltConfirm":
-                        state, _ = _step_live_and_sim(client, sim, state, act, seed, steps)
-                    steps += 1
-                    continue
+                        state = _send_live_action(client, state, act, seed, steps)
+                else:
+                    state = _send_live_action(client, state, act, seed, steps)
+            else:
+                state = _send_live_action(client, state, act, seed, steps)
         elif unified_board and p == "ActiveBattle" and atype == "confirm_belt":
             slot = int(act.get("slot", -1))
             if sim.dungeon is not None and not sim.dungeon.belt.is_slot_selected(slot):
-                state, ok = _step_live_and_sim(client, sim, state, {"type": "toggle_belt", "slot": slot}, seed, steps)
-                if not ok:
-                    continue
+                state = _send_live_action(client, state, {"type": "toggle_belt", "slot": slot}, seed, steps)
             if state.get("phase") == "ActiveBattle":
-                state, ok = _step_live_and_sim(client, sim, state, act, seed, steps)
-                if not ok:
-                    continue
-            steps += 1
-            continue
+                state = _send_live_action(client, state, act, seed, steps)
+        else:
+            state = _send_live_action(client, state, act, seed, steps)
 
-        post_state, ok = _step_live_and_sim(client, sim, state, act, seed, steps)
-        if not ok:
-            state = post_state
-            continue
+        obs, _, _, _, _ = env.step(action_idx, encode_obs=True)
         steps += 1
-        state = post_state
 
     meta = state.get("meta") or {}
     result = {
@@ -390,7 +297,7 @@ def main() -> None:
     ap.add_argument("--max-attempts-per-level", type=int, default=15)
     ap.add_argument("--keep-save", action="store_true", help="Keep updated game save instead of restoring backup")
     ap.add_argument("--max-steps", type=int, default=2000)
-    ap.add_argument("--time-scale", type=float, default=12.0)
+    ap.add_argument("--time-scale", type=float, default=8.0)
     args = ap.parse_args()
 
     torch.set_num_threads(4)
