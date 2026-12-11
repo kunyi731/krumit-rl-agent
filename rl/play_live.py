@@ -110,9 +110,16 @@ def _auto_advance_live(client: KrumitClient, max_hops: int = 32, initial_phase: 
 def _pick_greedy_action_from_obs(
     model: torch.nn.Module,
     obs: dict[str, np.ndarray],
+    phase: str | None = None,
 ) -> int:
     n_act = int(getattr(model, "num_actions", len(obs["action_mask"])))
-    mask = obs["action_mask"][:n_act]
+    mask = obs["action_mask"][:n_act].copy()
+    # In real Krumit's Tale, TreasureScene.Cancel / TraitSelectionScreen.Cancel only return
+    # to PostDungeonRewardHub without consuming the mandatory MintBox/Perk reward.
+    if phase == "MintBoxReward" and mask[46:49].any():
+        mask[49] = False
+    elif phase == "PerkSelection" and mask[50:54].any():
+        mask[54] = False
     if not mask.any():
         raise RuntimeError("No legal actions in obs action_mask")
     tensors = {
@@ -576,10 +583,15 @@ def run_live_seed(
                 out.append(i)
         return out
 
+    last_logged_dc = -1
     _record_board_tiles(state)
 
     while steps < max_steps:
         _record_board_tiles(state)
+        cur_dc = int((state.get("meta") or {}).get("dungeonsCompleted", 0))
+        if cur_dc > last_logged_dc and last_logged_dc >= 0:
+            print(f"  [P{prestige} seed={seed}] cleared D{cur_dc}/8 (steps={steps}, gems={(state.get('meta') or {}).get('gems')})", flush=True)
+        last_logged_dc = max(last_logged_dc, cur_dc)
         p = state.get("phase")
         if p in ("RunOverVictory", "RunOverDefeat", "RunSummary"):
             if sim_in_sync:
@@ -605,9 +617,9 @@ def run_live_seed(
                 try:
                     action_idx, _, _ = mcts_player.search(env, obs=obs)
                 except Exception:
-                    action_idx = _pick_greedy_action_from_obs(model, obs)
+                    action_idx = _pick_greedy_action_from_obs(model, obs, phase=p)
             else:
-                action_idx = _pick_greedy_action_from_obs(model, obs)
+                action_idx = _pick_greedy_action_from_obs(model, obs, phase=p)
             act = env.decode_action(action_idx)
         else:
             hub_shop_items = None
@@ -682,9 +694,9 @@ def run_live_seed(
                 try:
                     action_idx, _, _ = mcts_player.search(env, obs=live_obs)
                 except Exception:
-                    action_idx = _pick_greedy_action_from_obs(model, live_obs)
+                    action_idx = _pick_greedy_action_from_obs(model, live_obs, phase=p)
             else:
-                action_idx = _pick_greedy_action_from_obs(model, live_obs)
+                action_idx = _pick_greedy_action_from_obs(model, live_obs, phase=p)
             cancel_slot = 0
             if p == "BoardTargeting":
                 for a in state.get("legalActions") or []:
