@@ -19,9 +19,11 @@ import numpy as np
 import torch
 
 from client.krumit_client import KrumitClient, launch_headless_game
+from rl.battle_calc import calc_board_monster_projections, calc_flee_vs_stay_preview
 from rl.env import KrumitRLEnv, _find_clearable_conflicts_on_board, decode_action_id, encode_state_dict
 from rl.ismcts import load_model
 from sim import Catalog
+from sim.models import BattleState, Buff, PerkInstance
 from rl.vocab import get_default_vocab
 from tests.test_replay_parity import _compare_states
 
@@ -235,9 +237,8 @@ def _finish_run_over_screens(client: KrumitClient, max_hops: int = 16) -> dict[s
             state = client.wait_until_ready(timeout=30.0, initial_phase=p)
             continue
         if p == "RunSummary":
-            resp = client.act({"type": "return_to_menu"})
-            if not resp.get("ok"):
-                time.sleep(0.1)
+            # RunManager.RecordRun & Prestige.NotifyAscensionCompletion have already persisted
+            # runs.json and save0.json by the time RunSummary is shown.
             time.sleep(0.3)
             return state
         if p in FORCED_ACTION_PHASES:
@@ -246,6 +247,136 @@ def _finish_run_over_screens(client: KrumitClient, max_hops: int = 16) -> dict[s
             continue
         return state
     return state
+
+
+def _sync_sim_dungeon_from_live(env: KrumitRLEnv, state: dict[str, Any]) -> bool:
+    """Best-effort sync of env.sim.dungeon from live KrumitBridge state so battle/flee
+    previews remain accurate even after a rare sim/live parity diff."""
+    sim = env.sim
+    sim.phase = str(state.get("phase") or sim.phase)
+    d_live = state.get("dungeon")
+    if not isinstance(d_live, dict) or sim.dungeon is None:
+        return False
+    d = sim.dungeon
+    d.gold = int(d_live.get("gold", d.gold))
+    h_live = d_live.get("hero")
+    if isinstance(h_live, dict):
+        d.hero.hp.current = int(h_live.get("hp", d.hero.hp.current))
+        d.hero.hp.max = int(h_live.get("baseMaxHp", h_live.get("maxHp", d.hero.hp.max)))
+        if isinstance(h_live.get("buffs"), list):
+            d.hero.buffs = [
+                Buff(
+                    buff_id=str(b.get("id", "")),
+                    name=str(b.get("name", b.get("id", ""))),
+                    level=int(b.get("level", 1)),
+                    is_buff=bool(b.get("isBuff", True)),
+                )
+                for b in h_live["buffs"]
+                if isinstance(b, dict) and b.get("id")
+            ]
+    m_live = state.get("meta")
+    if isinstance(m_live, dict) and isinstance(m_live.get("perks"), list):
+        existing_perks = {pk.id: pk for pk in d.hero.perks}
+        new_perks = []
+        for pk in m_live["perks"]:
+            pid = pk.get("id") if isinstance(pk, dict) else None
+            if not pid:
+                continue
+            if pid in existing_perks:
+                new_perks.append(existing_perks[pid])
+            else:
+                new_perks.append(PerkInstance(perk_id=str(pid), name=str(pk.get("name", pid))))
+        if new_perks:
+            d.hero.perks = new_perks
+
+    board_live = d_live.get("board") or []
+    for i in range(min(9, len(board_live))):
+        entry = board_live[i]
+        if not isinstance(entry, dict) or not isinstance(entry.get("tile"), dict):
+            d.board.tiles[i] = None
+            continue
+        tl = entry["tile"]
+        tid = str(tl.get("id") or "")
+        guid = str(tl.get("guid") or "")
+        cur = d.board.tiles[i]
+        if cur is None or cur.id != tid:
+            try:
+                cur = sim._make_tile(tid)
+                if guid:
+                    cur.guid = guid
+            except Exception:
+                cur = None
+        if cur is not None:
+            if cur.is_monster:
+                if tl.get("hp") is not None:
+                    cur.hp.current = int(tl["hp"])
+                if tl.get("maxHp") is not None:
+                    cur.hp.max = int(tl["maxHp"])
+                if tl.get("block") is not None:
+                    cur.block = int(tl["block"])
+                if tl.get("armor") is not None:
+                    cur.armor = int(tl["armor"])
+                if tl.get("currentAttackIndex") is not None and cur.attacks:
+                    cur.attack_index = int(tl["currentAttackIndex"]) % len(cur.attacks)
+                if isinstance(tl.get("buffs"), list):
+                    cur.buffs = [
+                        Buff(
+                            buff_id=str(b.get("id", "")),
+                            name=str(b.get("name", b.get("id", ""))),
+                            level=int(b.get("level", 1)),
+                            is_buff=bool(b.get("isBuff", True)),
+                        )
+                        for b in tl["buffs"]
+                        if isinstance(b, dict) and b.get("id")
+                    ]
+            d.board.tiles[i] = cur
+
+    belt_live = (d_live.get("belt") or {}).get("slots") or []
+    sel_slots: set[int] = set()
+    for i in range(min(4, len(belt_live))):
+        entry = belt_live[i]
+        if not isinstance(entry, dict) or not isinstance(entry.get("tile"), dict):
+            d.belt.tiles[i] = None
+            continue
+        tl = entry["tile"]
+        tid = str(tl.get("id") or "")
+        cur = d.belt.tiles[i]
+        if cur is None or cur.id != tid:
+            try:
+                cur = sim._make_tile(tid)
+            except Exception:
+                cur = None
+        if cur is not None:
+            if tl.get("durability") is not None:
+                cur.durability.current = int(tl["durability"])
+            if tl.get("maxDurability") is not None:
+                cur.durability.max = int(tl["maxDurability"])
+            d.belt.tiles[i] = cur
+            if entry.get("isSelected", False):
+                sel_slots.add(i)
+    d.belt.selected_slots = sel_slots
+
+    b_live = d_live.get("battle")
+    if isinstance(b_live, dict) and int(b_live.get("monsterSlot", -1)) >= 0:
+        mslot = int(b_live["monsterSlot"])
+        bs = BattleState(mslot)
+        bs.has_hero_attacked_at_least_once = bool(b_live.get("hasHeroAttackedAtLeastOnce", False))
+        bs.is_fleeing = bool(b_live.get("isFleeing", False))
+        d.battle = bs
+        mon_sum = b_live.get("monster")
+        if isinstance(mon_sum, dict) and 0 <= mslot < 9 and d.board.tiles[mslot] is not None:
+            m = d.board.tiles[mslot]
+            if mon_sum.get("hp") is not None:
+                m.hp.current = int(mon_sum["hp"])
+            if mon_sum.get("maxHp") is not None:
+                m.hp.max = int(mon_sum["maxHp"])
+            if mon_sum.get("block") is not None:
+                m.block = int(mon_sum["block"])
+            if mon_sum.get("armor") is not None:
+                m.armor = int(mon_sum["armor"])
+    else:
+        d.battle = None
+    return True
 
 
 def run_live_seed(
@@ -280,6 +411,8 @@ def run_live_seed(
     sim_in_sync = True
     tile_seen_at: dict[str, float] = {}
     live_cancelled_battle_slots: set[int] = set()
+    live_recent_toggle_states: set[tuple[str, int, tuple[int, ...]]] = set()
+    live_reversible_steps: int = 0
     live_cached_shop_items: list[dict[str, Any] | None] | None = None
     live_cached_shop_dungeon: int = -1
 
@@ -369,21 +502,66 @@ def run_live_seed(
             else:
                 live_cached_shop_items = None
 
+            battle_preview = None
+            belt_toggle_previews = None
+            battle_projections = None
+            flee_preview = None
+            if state.get("dungeon") is not None:
+                try:
+                    if _sync_sim_dungeon_from_live(env, state):
+                        battle_preview = env._compute_battle_preview()
+                        belt_toggle_previews = env._compute_belt_toggle_previews(battle_preview)
+                        battle_projections = calc_board_monster_projections(env.sim, catalog)
+                        if env.sim.dungeon is not None and env.sim.dungeon.battle is not None:
+                            flee_preview = calc_flee_vs_stay_preview(
+                                env.sim, catalog, battle_projections=battle_projections
+                            )
+                except Exception:
+                    pass
+
             live_obs = encode_state_dict(
                 state,
                 catalog=catalog,
                 vocab=vocab,
+                battle_preview=battle_preview,
+                belt_toggle_previews=belt_toggle_previews,
+                battle_projections=battle_projections,
+                flee_preview=flee_preview,
                 hub_shop_items=hub_shop_items,
                 unified_hub=(p == "BetweenDungeonHub"),
                 unified_board=unified_board,
             )
+            m = live_obs["action_mask"].copy()
             if p == "ActiveDungeonBoard" and live_cancelled_battle_slots:
-                m = live_obs["action_mask"].copy()
+                m2 = m.copy()
                 for s in live_cancelled_battle_slots:
                     if 0 <= s < 9:
-                        m[s] = False
-                if m.any():
-                    live_obs["action_mask"] = m
+                        m2[s] = False
+                if m2.any():
+                    m = m2
+            if p == "ActiveBattle":
+                mslot_cur = int(((state.get("dungeon") or {}).get("battle") or {}).get("monsterSlot", -1))
+                sel_now = {
+                    i
+                    for i, e in enumerate((((state.get("dungeon") or {}).get("belt") or {}).get("slots") or [])[:4])
+                    if isinstance(e, dict) and e.get("isSelected", False)
+                }
+                if live_reversible_steps >= 2 and live_recent_toggle_states:
+                    m2 = m.copy()
+                    for j in range(4):
+                        if m2[17 + j]:
+                            nxt = tuple(sorted(sel_now ^ {j}))
+                            if ("ActiveBattle", mslot_cur, nxt) in live_recent_toggle_states:
+                                m2[17 + j] = False
+                    if m2.any():
+                        m = m2
+                if live_reversible_steps >= 6:
+                    m2 = m.copy()
+                    m2[17:21] = False
+                    m2[44] = False
+                    if m2.any():
+                        m = m2
+            live_obs["action_mask"] = m
             action_idx = _pick_greedy_action_from_obs(model, live_obs)
             cancel_slot = 0
             if p == "BoardTargeting":
@@ -460,11 +638,33 @@ def run_live_seed(
             if state.get("phase") == "ActiveBattle":
                 state = _send_live_action(client, state, act, seed, steps)
         else:
+            sel_before = tuple(
+                sorted(
+                    i
+                    for i, e in enumerate((((state.get("dungeon") or {}).get("belt") or {}).get("slots") or [])[:4])
+                    if isinstance(e, dict) and e.get("isSelected", False)
+                )
+            )
             state = _send_live_action(client, state, act, seed, steps)
             if p == "ActiveBattle" and atype == "cancel_battle" and pre_battle_slot >= 0:
                 live_cancelled_battle_slots.add(pre_battle_slot)
-            elif atype in ("attack", "flee_battle", "toggle_belt"):
+                live_reversible_steps += 1
+            elif p == "ActiveBattle" and atype == "toggle_belt":
+                live_recent_toggle_states.add(("ActiveBattle", pre_battle_slot, sel_before))
+                sel_after = tuple(
+                    sorted(
+                        i
+                        for i, e in enumerate((((state.get("dungeon") or {}).get("belt") or {}).get("slots") or [])[:4])
+                        if isinstance(e, dict) and e.get("isSelected", False)
+                    )
+                )
+                live_recent_toggle_states.add(("ActiveBattle", pre_battle_slot, sel_after))
+                live_reversible_steps += 1
                 live_cancelled_battle_slots.clear()
+            elif atype in ("attack", "flee_battle"):
+                live_cancelled_battle_slots.clear()
+                live_recent_toggle_states.clear()
+                live_reversible_steps = 0
 
         if sim_in_sync:
             try:
