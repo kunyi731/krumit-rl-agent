@@ -158,6 +158,8 @@ def _send_live_action(
         return post_state
     post_state = _auto_advance_live(client)
     debounced = act.get("type") in {
+        "acquire_tile",
+        "discard_tile",
         "open_shop",
         "open_deck",
         "close_shop",
@@ -165,8 +167,16 @@ def _send_live_action(
         "continue_journey",
         "confirm_belt",
         "shop_buy",
+        "shop_reroll",
         "confirm_shop_buy",
         "confirm_dungeon_complete",
+        "pick_treasure",
+        "skip_treasure",
+        "pick_perk",
+        "skip_perk",
+        "deck_trash",
+        "return_to_menu",
+        "retry_run",
     }
     if expect_change and _compare_states(state, post_state) == []:
         if debounced:
