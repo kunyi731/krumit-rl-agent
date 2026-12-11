@@ -65,7 +65,7 @@ def restore_save_dir(backup_path: Path) -> None:
 
 def _auto_advance_both(client: KrumitClient, sim: KrumitSimulator, max_hops: int = 32) -> dict[str, Any]:
     """Advance forced / zero-choice UI phases identically in live game and sim."""
-    state = client.wait_until_ready()
+    state = client.wait_until_ready(timeout=30.0)
     for _ in range(max_hops):
         p = state.get("phase")
         if p in ("RunOverVictory", "RunOverDefeat", "RunSummary"):
@@ -96,11 +96,10 @@ def _auto_advance_both(client: KrumitClient, sim: KrumitSimulator, max_hops: int
             time.sleep(0.05)
             state = client.wait_until_ready()
             continue
-        if p in {a["type"] for a in [sim.legal_actions()[0]]} or sim.phase == p:
+        sim_legal = sim.legal_actions() if sim.phase not in ("RunOverVictory", "RunOverDefeat") else []
+        if sim.phase == p or any(a["type"] == act["type"] for a in sim_legal):
             sim.step(act)
-        elif sim.phase != p and any(a["type"] == act["type"] for a in sim.legal_actions()):
-            sim.step(act)
-        state = client.wait_until_ready(initial_phase=p)
+        state = client.wait_until_ready(timeout=30.0, initial_phase=p)
     return state
 
 
@@ -200,6 +199,32 @@ def _step_live_and_sim(
     return post_state, True
 
 
+def _finish_run_over_screens(client: KrumitClient, max_hops: int = 16) -> dict[str, Any]:
+    """Advance RunOverVictory/RunOverDefeat -> PrestigeUnlocked -> RunSummary -> Menu
+    so the real game calls RunManager.RecordRun and flushes runs.json + save0.json."""
+    state = client.wait_until_ready(timeout=30.0)
+    for _ in range(max_hops):
+        p = state.get("phase")
+        if p in ("RunOverVictory", "RunOverDefeat"):
+            resp = client.act({"type": "continue_run_over"})
+            if not resp.get("ok"):
+                time.sleep(0.1)
+            state = client.wait_until_ready(timeout=30.0, initial_phase=p)
+            continue
+        if p == "RunSummary":
+            resp = client.act({"type": "return_to_menu"})
+            if not resp.get("ok"):
+                time.sleep(0.1)
+            time.sleep(0.3)
+            return state
+        if p in FORCED_ACTION_PHASES:
+            client.act(FORCED_ACTION_PHASES[p])
+            state = client.wait_until_ready(timeout=30.0, initial_phase=p)
+            continue
+        return state
+    return state
+
+
 def run_live_seed(
     client: KrumitClient,
     model: torch.nn.Module,
@@ -207,10 +232,13 @@ def run_live_seed(
     vocab: Any,
     seed: int,
     max_steps: int,
+    prestige: int = 9,
+    hero_level: int = 5,
+    finish_screens: bool = False,
 ) -> dict[str, Any]:
-    client.new_run(hero="warrior", seed=seed, skip_map=True, prestige=9, hero_level=5)
-    sim = KrumitSimulator(catalog=catalog, hero_level=5, prestige_level=9)
-    sim.reset(seed=seed, hero="warrior", hero_level=5, prestige_level=9)
+    client.new_run(hero="warrior", seed=seed, skip_map=True, prestige=prestige, hero_level=hero_level)
+    sim = KrumitSimulator(catalog=catalog, hero_level=hero_level, prestige_level=prestige)
+    sim.reset(seed=seed, hero="warrior", hero_level=hero_level, prestige_level=prestige)
     _advance_sim_forced(sim)
 
     state = _auto_advance_both(client, sim)
@@ -335,26 +363,37 @@ def run_live_seed(
         state = post_state
 
     meta = state.get("meta") or {}
-    return {
+    result = {
         "seed": seed,
+        "prestige": prestige,
         "steps": steps,
         "matched_steps": matched_steps,
         "final_phase": state.get("phase"),
         "dungeons_completed": meta.get("dungeonsCompleted"),
-        "victory": bool(meta.get("isVictory")),
+        "victory": bool(meta.get("isVictory")) or state.get("phase") == "RunOverVictory",
         "first_mismatch": first_mismatch,
     }
+    if finish_screens and state.get("phase") in ("RunOverVictory", "RunOverDefeat", "RunSummary"):
+        _finish_run_over_screens(client)
+    return result
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ckpt", default="checkpoints/bruno_l5_p9_v2/best.pt")
+    ap.add_argument("--ckpt", default="checkpoints/bruno_l5_p9_v9_s2/best.pt")
     ap.add_argument("--seeds", type=int, nargs="+", default=DEFAULT_SEEDS)
-    ap.add_argument("--max-steps", type=int, default=400)
-    ap.add_argument("--time-scale", type=float, default=8.0)
+    ap.add_argument("--prestige", type=int, default=9)
+    ap.add_argument("--hero-level", type=int, default=5)
+    ap.add_argument("--climb-from", type=int, default=None, help="Start Prestige for live climb mode (e.g. 1)")
+    ap.add_argument("--climb-to", type=int, default=None, help="Target Prestige to beat in climb mode (e.g. 5)")
+    ap.add_argument("--climb-seed-base", type=int, default=91000, help="Base seed for fresh climb attempts")
+    ap.add_argument("--max-attempts-per-level", type=int, default=15)
+    ap.add_argument("--keep-save", action="store_true", help="Keep updated game save instead of restoring backup")
+    ap.add_argument("--max-steps", type=int, default=2000)
+    ap.add_argument("--time-scale", type=float, default=12.0)
     args = ap.parse_args()
 
-    torch.set_num_threads(2)
+    torch.set_num_threads(4)
     catalog = Catalog.load()
     vocab = get_default_vocab()
     model, _ = load_model(args.ckpt, device="cpu")
@@ -364,23 +403,72 @@ def main() -> None:
     try:
         with launch_headless_game("/Users/elenayang/workspace/game_agent/logs/krumit_play_live.log"):
             client = KrumitClient()
-            client.wait_for_server(timeout=30.0)
+            client.wait_for_server(timeout=45.0)
             client.set_speed(time_scale=args.time_scale, animation_speed=10.0, skip_tutorials=True)
-            for seed in args.seeds:
-                r = run_live_seed(client, model, catalog, vocab, seed, args.max_steps)
-                results.append(r)
-                print(
-                    f"[LIVE seed={seed}] steps={r['steps']} matched={r['matched_steps']} "
-                    f"dungeons={r['dungeons_completed']} phase={r['final_phase']} "
-                    f"mismatch={r['first_mismatch']}",
-                    flush=True,
-                )
+
+            if args.climb_from is not None and args.climb_to is not None:
+                seed_cursor = int(args.climb_seed_base)
+                for p_lvl in range(args.climb_from, args.climb_to + 1):
+                    won = False
+                    for attempt in range(1, args.max_attempts_per_level + 1):
+                        seed = seed_cursor
+                        seed_cursor += 1
+                        r = run_live_seed(
+                            client,
+                            model,
+                            catalog,
+                            vocab,
+                            seed=seed,
+                            max_steps=args.max_steps,
+                            prestige=p_lvl,
+                            hero_level=args.hero_level,
+                            finish_screens=True,
+                        )
+                        results.append(r)
+                        tag = "VICTORY" if r["victory"] else "defeat"
+                        print(
+                            f"[CLIMB P{p_lvl} attempt={attempt} seed={seed}] {tag} | "
+                            f"dungeons={r['dungeons_completed']} steps={r['steps']} "
+                            f"matched={r['matched_steps']} phase={r['final_phase']} "
+                            f"mismatch={r['first_mismatch']}",
+                            flush=True,
+                        )
+                        if r["victory"]:
+                            won = True
+                            break
+                    if not won:
+                        print(f"[CLIMB] Stopped: did not beat P{p_lvl} within {args.max_attempts_per_level} attempts", flush=True)
+                        break
+            else:
+                for seed in args.seeds:
+                    r = run_live_seed(
+                        client,
+                        model,
+                        catalog,
+                        vocab,
+                        seed=seed,
+                        max_steps=args.max_steps,
+                        prestige=args.prestige,
+                        hero_level=args.hero_level,
+                        finish_screens=args.keep_save,
+                    )
+                    results.append(r)
+                    print(
+                        f"[LIVE P{args.prestige} seed={seed}] victory={r['victory']} steps={r['steps']} "
+                        f"matched={r['matched_steps']} dungeons={r['dungeons_completed']} "
+                        f"phase={r['final_phase']} mismatch={r['first_mismatch']}",
+                        flush=True,
+                    )
     finally:
-        restore_save_dir(backup_path)
+        if args.keep_save:
+            print(f"[KeepSave] Keeping updated save in {SAVE_DIR} (backup preserved at {backup_path})", flush=True)
+        else:
+            restore_save_dir(backup_path)
 
     total_steps = sum(r["steps"] + 1 for r in results)
     total_matched = sum(r["matched_steps"] for r in results)
-    print(f"LIVE PARITY TOTAL: {total_matched}/{total_steps} state checks matched across {len(results)} seeds")
+    wins = sum(1 for r in results if r["victory"])
+    print(f"LIVE SUMMARY: wins={wins}/{len(results)} | parity={total_matched}/{total_steps} state checks matched")
 
 
 if __name__ == "__main__":

@@ -16,5 +16,10 @@ decompiled/
 bridge/*/bin/
 bridge/*/obj/
 
+# Local toolchains
+.bin/
+.dotnet/
+.tools/
+
 # macOS
 .DS_Store
