@@ -19,7 +19,7 @@ import numpy as np
 import torch
 
 from client.krumit_client import KrumitClient, launch_headless_game
-from rl.env import KrumitRLEnv, _find_clearable_conflicts_on_board
+from rl.env import KrumitRLEnv, _find_clearable_conflicts_on_board, decode_action_id, encode_state_dict
 from rl.ismcts import load_model
 from sim import Catalog
 from rl.vocab import get_default_vocab
@@ -265,7 +265,11 @@ def run_live_seed(
     steps = 0
     matched_steps = 0
     first_mismatch: str | None = None
+    sim_in_sync = True
     tile_seen_at: dict[str, float] = {}
+    live_cancelled_battle_slots: set[int] = set()
+    live_cached_shop_items: list[dict[str, Any] | None] | None = None
+    live_cached_shop_dungeon: int = -1
 
     def _record_board_tiles(st: dict[str, Any]) -> None:
         now = time.monotonic()
@@ -290,29 +294,95 @@ def run_live_seed(
                 if rem > 0.0:
                     time.sleep(rem)
 
+    def _live_board_is_monster(st: dict[str, Any], slot_idx: int) -> bool | None:
+        board = (st.get("dungeon") or {}).get("board") or []
+        if 0 <= slot_idx < len(board) and isinstance(board[slot_idx], dict):
+            tile = board[slot_idx].get("tile") or {}
+            return tile.get("tileType") == "Monster"
+        return None
+
+    def _live_belt_is_selected(st: dict[str, Any], slot_idx: int) -> bool:
+        slots = ((st.get("dungeon") or {}).get("belt") or {}).get("slots") or []
+        if 0 <= slot_idx < len(slots) and isinstance(slots[slot_idx], dict):
+            return bool(slots[slot_idx].get("isSelected", False))
+        return False
+
+    def _live_selected_other_belt_slots(st: dict[str, Any], slot_idx: int) -> list[int]:
+        slots = ((st.get("dungeon") or {}).get("belt") or {}).get("slots") or []
+        out = []
+        for i, entry in enumerate(slots[:4]):
+            if i != slot_idx and isinstance(entry, dict) and entry.get("isSelected", False):
+                out.append(i)
+        return out
+
     _record_board_tiles(state)
 
     while steps < max_steps:
         _record_board_tiles(state)
         p = state.get("phase")
         if p in ("RunOverVictory", "RunOverDefeat", "RunSummary"):
-            diffs = _compare_states(env.sim.get_state(), state) if p != "RunSummary" else []
-            if diffs and first_mismatch is None:
-                first_mismatch = f"terminal step {steps}: {diffs}"
-            elif not diffs:
-                matched_steps += 1
+            if sim_in_sync:
+                diffs = _compare_states(env.sim.get_state(), state) if p != "RunSummary" else []
+                if diffs and first_mismatch is None:
+                    first_mismatch = f"terminal step {steps}: {diffs}"
+                    print(f"  [Parity] seed={seed} {first_mismatch}", flush=True)
+                elif not diffs:
+                    matched_steps += 1
             break
 
-        diffs = _compare_states(env.sim.get_state(), state)
-        if diffs and first_mismatch is None:
-            first_mismatch = f"step {steps} pre-action: {diffs}"
-        elif not diffs:
-            matched_steps += 1
+        if sim_in_sync:
+            diffs = _compare_states(env.sim.get_state(), state)
+            if diffs:
+                first_mismatch = f"step {steps} pre-action: {diffs}"
+                print(f"  [Parity -> LiveFallback] seed={seed} {first_mismatch}", flush=True)
+                sim_in_sync = False
+            else:
+                matched_steps += 1
 
-        action_idx = _pick_greedy_action_from_obs(model, obs)
-        act = env.decode_action(action_idx)
+        if sim_in_sync:
+            action_idx = _pick_greedy_action_from_obs(model, obs)
+            act = env.decode_action(action_idx)
+        else:
+            hub_shop_items = None
+            if p == "BetweenDungeonHub":
+                cur_d_idx = int((state.get("meta") or {}).get("currentDungeonIndex", -1))
+                if live_cached_shop_items is None or live_cached_shop_dungeon != cur_d_idx:
+                    shop_st = _send_live_action(client, state, {"type": "open_shop"}, seed, steps, wait_for_phase="Shop")
+                    live_cached_shop_items = (shop_st.get("screenData") or {}).get("items")
+                    live_cached_shop_dungeon = cur_d_idx
+                    state = _send_live_action(
+                        client, shop_st, {"type": "close_shop"}, seed, steps, wait_for_phase="BetweenDungeonHub"
+                    )
+                hub_shop_items = live_cached_shop_items
+            else:
+                live_cached_shop_items = None
+
+            live_obs = encode_state_dict(
+                state,
+                catalog=catalog,
+                vocab=vocab,
+                hub_shop_items=hub_shop_items,
+                unified_hub=(p == "BetweenDungeonHub"),
+                unified_board=unified_board,
+            )
+            if p == "ActiveDungeonBoard" and live_cancelled_battle_slots:
+                m = live_obs["action_mask"].copy()
+                for s in live_cancelled_battle_slots:
+                    if 0 <= s < 9:
+                        m[s] = False
+                if m.any():
+                    live_obs["action_mask"] = m
+            action_idx = _pick_greedy_action_from_obs(model, live_obs)
+            cancel_slot = 0
+            if p == "BoardTargeting":
+                for a in state.get("legalActions") or []:
+                    if a.get("type") == "cancel_target":
+                        cancel_slot = int(a.get("slot", 0))
+                        break
+            act = decode_action_id(action_idx, phase=p, cancel_target_slot=cancel_slot)
+
         atype = act.get("type")
-        sim = env.sim
+        pre_battle_slot = int(((state.get("dungeon") or {}).get("battle") or {}).get("monsterSlot", -1))
 
         if p == "BetweenDungeonHub" and atype in ("shop_buy", "shop_reroll", "deck_trash"):
             is_shop = atype in ("shop_buy", "shop_reroll")
@@ -321,6 +391,8 @@ def run_live_seed(
             close_type = "close_shop" if is_shop else "close_deck"
             state = _send_live_action(client, state, {"type": pre_type}, seed, steps, wait_for_phase=sub_phase)
             state = _send_live_action(client, state, act, seed, steps)
+            if is_shop:
+                live_cached_shop_items = (state.get("screenData") or {}).get("items")
             if state.get("phase") in ("Shop", "DeckView"):
                 state = _send_live_action(
                     client, state, {"type": close_type}, seed, steps, wait_for_phase="BetweenDungeonHub"
@@ -336,22 +408,29 @@ def run_live_seed(
                     state = _send_live_action(client, state, {"type": "discard_tile"}, seed, steps)
                     if state.get("phase") == "BoardTileAcquireOrDiscard":
                         state = _wait_until_phase_leaves(client, "BoardTileAcquireOrDiscard", timeout=5.0)
+                live_cancelled_battle_slots.clear()
             elif atype == "select_board":
                 _wait_tile_ready(state, slot)
-                pre_t = sim.dungeon.board.tiles[slot] if (sim.dungeon is not None and 0 <= slot < 9) else None
+                is_mon = _live_board_is_monster(state, slot)
                 state = _send_live_action(client, state, act, seed, steps)
-                if pre_t is not None and state.get("phase") == "ActiveDungeonBoard":
+                if is_mon is not None and state.get("phase") == "ActiveDungeonBoard":
                     state = _wait_until_phase_leaves(client, "ActiveDungeonBoard", timeout=5.0)
-                if pre_t is not None and not pre_t.is_monster and state.get("phase") == "BoardTileAcquireOrDiscard":
+                if is_mon is False and state.get("phase") == "BoardTileAcquireOrDiscard":
                     state = _send_live_action(client, state, {"type": "acquire_tile"}, seed, steps)
                     if state.get("phase") == "BoardTileAcquireOrDiscard":
                         state = _wait_until_phase_leaves(client, "BoardTileAcquireOrDiscard", timeout=5.0)
+                if is_mon is False:
+                    live_cancelled_battle_slots.clear()
             elif atype in ("confirm_belt", "toggle_belt"):
-                conflicts = _find_clearable_conflicts_on_board(sim, slot) or []
+                conflicts = (
+                    (_find_clearable_conflicts_on_board(env.sim, slot) or [])
+                    if sim_in_sync
+                    else _live_selected_other_belt_slots(state, slot)
+                )
                 for cs in conflicts:
                     state = _send_live_action(client, state, {"type": "toggle_belt", "slot": cs}, seed, steps)
                 if atype == "confirm_belt":
-                    if sim.dungeon is not None and not sim.dungeon.belt.is_slot_selected(slot):
+                    if not _live_belt_is_selected(state, slot):
                         state = _send_live_action(client, state, {"type": "toggle_belt", "slot": slot}, seed, steps)
                         if state.get("phase") == "ActiveDungeonBoard":
                             state = _wait_until_phase_leaves(client, "ActiveDungeonBoard", timeout=5.0)
@@ -359,18 +438,29 @@ def run_live_seed(
                         state = _send_live_action(client, state, act, seed, steps)
                 else:
                     state = _send_live_action(client, state, act, seed, steps)
+                live_cancelled_battle_slots.clear()
             else:
                 state = _send_live_action(client, state, act, seed, steps)
         elif unified_board and p == "ActiveBattle" and atype == "confirm_belt":
             slot = int(act.get("slot", -1))
-            if sim.dungeon is not None and not sim.dungeon.belt.is_slot_selected(slot):
+            if not _live_belt_is_selected(state, slot):
                 state = _send_live_action(client, state, {"type": "toggle_belt", "slot": slot}, seed, steps)
             if state.get("phase") == "ActiveBattle":
                 state = _send_live_action(client, state, act, seed, steps)
         else:
             state = _send_live_action(client, state, act, seed, steps)
+            if p == "ActiveBattle" and atype == "cancel_battle" and pre_battle_slot >= 0:
+                live_cancelled_battle_slots.add(pre_battle_slot)
+            elif atype in ("attack", "flee_battle", "toggle_belt"):
+                live_cancelled_battle_slots.clear()
 
-        obs, _, _, _, _ = env.step(action_idx, encode_obs=True)
+        if sim_in_sync:
+            try:
+                obs, _, _, _, _ = env.step(action_idx, encode_obs=True)
+            except Exception as exc:
+                first_mismatch = f"step {steps} sim.step exception: {exc}"
+                print(f"  [Parity -> LiveFallback] seed={seed} {first_mismatch}", flush=True)
+                sim_in_sync = False
         steps += 1
 
     meta = state.get("meta") or {}
