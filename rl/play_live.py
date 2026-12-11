@@ -540,6 +540,7 @@ def run_live_seed(
     live_cancelled_battle_slots: set[int] = set()
     live_recent_toggle_states: set[tuple[str, int, tuple[int, ...]]] = set()
     live_reversible_steps: int = 0
+    last_acquire_board_slot: int = -1
     live_cached_shop_items: list[dict[str, Any] | None] | None = None
     live_cached_shop_dungeon: int = -1
 
@@ -773,6 +774,7 @@ def run_live_seed(
                     legal_types = {a.get("type") for a in (state.get("legalActions") or [])}
                     if "acquire_tile" in legal_types:
                         follow = {"type": "acquire_tile"}
+                        last_acquire_board_slot = slot
                     elif "cancel_select" in legal_types:
                         follow = {"type": "cancel_select"}
                         live_cancelled_battle_slots.add(slot)
@@ -781,7 +783,7 @@ def run_live_seed(
                     state = _send_live_action(client, state, follow, seed, steps)
                     if state.get("phase") == "BoardTileAcquireOrDiscard":
                         state = _wait_until_phase_leaves(client, "BoardTileAcquireOrDiscard", timeout=5.0)
-                if is_mon is False and slot not in live_cancelled_battle_slots:
+                if is_mon is False and slot not in live_cancelled_battle_slots and state.get("phase") != "ReplaceBeltTile":
                     live_cancelled_battle_slots.clear()
             elif atype in ("confirm_belt", "toggle_belt"):
                 conflicts = (
@@ -822,6 +824,14 @@ def run_live_seed(
             if p == "ActiveBattle" and atype == "cancel_battle" and pre_battle_slot >= 0:
                 live_cancelled_battle_slots.add(pre_battle_slot)
                 live_reversible_steps += 1
+            elif p == "ReplaceBeltTile" and atype == "cancel_replace":
+                if 0 <= last_acquire_board_slot < 9:
+                    live_cancelled_battle_slots.add(last_acquire_board_slot)
+                live_reversible_steps += 1
+            elif p == "ReplaceBeltTile" and atype == "replace_belt":
+                live_cancelled_battle_slots.clear()
+                live_recent_toggle_states.clear()
+                live_reversible_steps = 0
             elif p == "ActiveBattle" and atype == "toggle_belt":
                 live_recent_toggle_states.add(("ActiveBattle", pre_battle_slot, sel_before))
                 sel_after = tuple(
