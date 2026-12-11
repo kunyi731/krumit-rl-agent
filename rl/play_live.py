@@ -753,7 +753,13 @@ def run_live_seed(
                 if state.get("phase") == "ActiveDungeonBoard":
                     state = _wait_until_phase_leaves(client, "ActiveDungeonBoard", timeout=5.0)
                 if state.get("phase") == "BoardTileAcquireOrDiscard":
-                    state = _send_live_action(client, state, {"type": "discard_tile"}, seed, steps)
+                    legal_types = {a.get("type") for a in (state.get("legalActions") or [])}
+                    follow = (
+                        {"type": "discard_tile"}
+                        if "discard_tile" in legal_types
+                        else ({"type": "cancel_select"} if "cancel_select" in legal_types else {"type": "acquire_tile"})
+                    )
+                    state = _send_live_action(client, state, follow, seed, steps)
                     if state.get("phase") == "BoardTileAcquireOrDiscard":
                         state = _wait_until_phase_leaves(client, "BoardTileAcquireOrDiscard", timeout=5.0)
                 live_cancelled_battle_slots.clear()
@@ -764,10 +770,18 @@ def run_live_seed(
                 if is_mon is not None and state.get("phase") == "ActiveDungeonBoard":
                     state = _wait_until_phase_leaves(client, "ActiveDungeonBoard", timeout=5.0)
                 if is_mon is False and state.get("phase") == "BoardTileAcquireOrDiscard":
-                    state = _send_live_action(client, state, {"type": "acquire_tile"}, seed, steps)
+                    legal_types = {a.get("type") for a in (state.get("legalActions") or [])}
+                    if "acquire_tile" in legal_types:
+                        follow = {"type": "acquire_tile"}
+                    elif "cancel_select" in legal_types:
+                        follow = {"type": "cancel_select"}
+                        live_cancelled_battle_slots.add(slot)
+                    else:
+                        follow = {"type": "discard_tile"}
+                    state = _send_live_action(client, state, follow, seed, steps)
                     if state.get("phase") == "BoardTileAcquireOrDiscard":
                         state = _wait_until_phase_leaves(client, "BoardTileAcquireOrDiscard", timeout=5.0)
-                if is_mon is False:
+                if is_mon is False and slot not in live_cancelled_battle_slots:
                     live_cancelled_battle_slots.clear()
             elif atype in ("confirm_belt", "toggle_belt"):
                 conflicts = (
