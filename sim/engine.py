@@ -1369,7 +1369,7 @@ class KrumitSimulator:
         atk = monster.current_attack
         # Monster OnBeforeAttack (Poison)
         self._unit_before_attack(monster)
-        if monster.hp.current <= 0 or not buff_can_attack_unit(monster):
+        if atk is None or monster.hp.current <= 0 or not buff_can_attack_unit(monster):
             self._unit_after_attack(monster)
             if monster.hp.current > 0:
                 monster.block = 0
