@@ -14,7 +14,10 @@ import requests
 
 DEFAULT_BASE_URL = "http://127.0.0.1:17420"
 DEFAULT_GAME_DIR = Path(
-    "/Users/elenayang/Library/Application Support/Steam/steamapps/common/Meteorfall Krumit's Tale"
+    os.environ.get(
+        "KRUMIT_GAME_DIR",
+        str(Path.home() / "Library" / "Application Support" / "Steam" / "steamapps" / "common" / "Meteorfall Krumit's Tale"),
+    )
 )
 TRANSIENT_PHASES: frozenset[str] = frozenset(
     {

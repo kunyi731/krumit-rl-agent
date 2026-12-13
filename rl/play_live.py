@@ -28,8 +28,9 @@ from sim.models import Attack, AttackDetail, BattleState, Buff, PerkInstance
 from rl.vocab import get_default_vocab
 from tests.test_replay_parity import _compare_states
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
 SAVE_DIR = Path.home() / "Library" / "Application Support" / "com.Slothwerks.KrumitsTale"
-BACKUP_ROOT = Path("/Users/elenayang/workspace/game_agent/backups")
+BACKUP_ROOT = REPO_ROOT / "backups"
 DEFAULT_SEEDS = [50000, 50001, 1566581934]
 
 FORCED_ACTION_PHASES = {
@@ -1020,7 +1021,7 @@ def main() -> None:
     backup_path = backup_save_dir()
     results = []
     try:
-        with launch_headless_game("/Users/elenayang/workspace/game_agent/logs/krumit_play_live.log"):
+        with launch_headless_game(str(REPO_ROOT / "logs" / "krumit_play_live.log")):
             client = KrumitClient()
             client.wait_for_server(timeout=45.0)
             client.set_speed(time_scale=args.time_scale, animation_speed=10.0, skip_tutorials=True)

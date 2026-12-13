@@ -4,7 +4,7 @@
     <AssemblyName>KrumitBridge</AssemblyName>
     <LangVersion>latest</LangVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <GameDir>/Users/elenayang/Library/Application Support/Steam/steamapps/common/Meteorfall Krumit's Tale</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/Meteorfall Krumit's Tale</GameDir>
     <ManagedDir>$(GameDir)/krumit.app/Contents/Resources/Data/Managed</ManagedDir>
     <BepInExCoreDir>$(GameDir)/BepInEx/core</BepInExCoreDir>
   </PropertyGroup>

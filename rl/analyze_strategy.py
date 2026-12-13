@@ -20,9 +20,7 @@ import torch
 from rl.env import KrumitRLEnv
 from rl.ismcts import ISMCTSPlayer, load_model
 
-DEFAULT_ARTIFACT = Path(
-    "/Users/elenayang/.gemini/antigravity/brain/61c2546c-ae7d-49be-b73c-3dde8d09e187/bruno_p9_strategy.md"
-)
+DEFAULT_ARTIFACT = Path(__file__).resolve().parent.parent / "guides" / "bruno_p9_strategy.md"
 
 
 def _format_rate_table(

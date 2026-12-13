@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bruno Prestige 9 Codex — Empirical Strategy Guide (v10 AI)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-void: #0d0b0a;
+    --bg-surface: #161311;
+    --bg-elevated: #1f1a17;
+    --bg-hover: #28221e;
+    --border-hair: #312822;
+    --border-copper: #593b27;
+    --ink-primary: #f4ece2;
+    --ink-secondary: #b7a898;
+    --ink-muted: #7f7163;
+    --accent-ember: #e87e3e;
+    --accent-ember-dim: rgba(232, 126, 62, 0.14);
+    --accent-gold: #e4be5c;
+    --accent-gold-dim: rgba(228, 190, 92, 0.14);
+    --accent-jade: #3eb882;
+    --accent-jade-dim: rgba(62, 184, 130, 0.14);
+    --accent-crimson: #e05353;
+    --accent-crimson-dim: rgba(224, 83, 83, 0.15);
+    --accent-steel: #7ba3c7;
+    --accent-steel-dim: rgba(123, 163, 199, 0.14);
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-forge: 0 18px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--bg-void); color: var(--ink-primary); }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    line-height: 1.6;
+    background:
+      radial-gradient(1200px 600px at 82% -10%, rgba(232, 126, 62, 0.09), transparent 60%),
+      radial-gradient(900px 500px at 10% 15%, rgba(228, 190, 92, 0.05), transparent 55%),
+      var(--bg-void);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle grain overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index: 9999;
+  }
+
+  /* Layout Shell */
+  .shell {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    max-width: 1440px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+
+  /* Sticky Codex Rail */
+  .rail {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 28px 20px;
+    border-right: 1px solid var(--border-hair);
+    background: linear-gradient(180deg, rgba(22, 19, 17, 0.92), rgba(13, 11, 10, 0.96));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+  }
+  .rail-brand {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-hair);
+    margin-bottom: 18px;
+  }
+  .rail-sigil {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-ember);
+    margin-bottom: 6px;
+  }
+  .rail-sigil::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--accent-ember);
+    transform: rotate(45deg);
+    box-shadow: 0 0 10px var(--accent-ember);
+  }
+  .rail-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .rail-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+  .rail-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rail-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    border-left: 2px solid transparent;
+  }
+  .rail-nav a:hover, .rail-nav a.active {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    border-left-color: var(--accent-ember);
+  }
+  .rail-nav .idx {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    min-width: 20px;
+  }
+  .rail-foot {
+    padding-top: 16px;
+    border-top: 1px solid var(--border-hair);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+  .rail-foot strong { color: var(--accent-gold); font-weight: 600; }
+
+  /* Main Content */
+  .main {
+    padding: 36px 44px 80px;
+    max-width: 1180px;
+  }
+
+  /* Hero Band */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.35fr 0.95fr;
+    gap: 28px;
+    align-items: end;
+    padding-bottom: 30px;
+    border-bottom: 1px solid var(--border-hair);
+    margin-bottom: 34px;
+    animation: fadeRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes fadeRise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent-ember);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    margin: 0 0 14px;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent-gold);
+    font-weight: 700;
+  }
+  .hero-lead {
+    color: var(--ink-secondary);
+    font-size: 15.5px;
+    margin: 0;
+    max-width: 58ch;
+  }
+
+  /* Hero KPI Cluster */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .kpi {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-ember), transparent);
+    opacity: 0.65;
+  }
+  .kpi-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+  }
+  .kpi-val {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 4px 0 2px;
+    color: var(--ink-primary);
+  }
+  .kpi-sub { font-size: 11.5px; color: var(--ink-secondary); }
+
+  /* Differentiation Anchor: The 9-Tier Forged Gauntlet Strip */
+  .gauntlet-panel {
+    background: linear-gradient(145deg, var(--bg-surface), #120f0d);
+    border: 1px solid var(--border-copper);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 42px;
+    box-shadow: var(--shadow-forge);
+  }
+  .gauntlet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .gauntlet-title {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .gauntlet-hint {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+  .gauntlet-strip {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .g-node {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    position: relative;
+  }
+  .g-node:hover { transform: translateY(-2px); border-color: var(--accent-ember); background: var(--bg-hover); }
+  .g-node.active { border-color: var(--accent-gold); background: #261e18; box-shadow: 0 0 0 1px var(--accent-gold); }
+  .g-node.is-boss { border-top: 2px solid var(--accent-crimson); }
+  .g-tier {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  .g-boss-dot {
+    font-size: 9px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: var(--accent-crimson-dim);
+    color: var(--accent-crimson);
+    letter-spacing: 0.04em;
+  }
+  .g-rate {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    margin: 6px 0 4px;
+  }
+  .g-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 5px;
+  }
+  .g-bar-fill { height: 100%; border-radius: 2px; }
+  .g-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
+  .gauntlet-detail {
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: rgba(13, 11, 10, 0.72);
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-md);
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 18px;
+    font-size: 13.5px;
+  }
+  .gauntlet-detail h4 {
+    font-family: var(--font-display);
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: var(--accent-gold);
+  }
+  .gauntlet-detail p { margin: 0; color: var(--ink-secondary); }
+  .gd-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+  }
+  .stat-pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 4px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hair);
+    color: var(--ink-primary);
+  }
+
+  /* Section Styling */
+  section {
+    margin-bottom: 54px;
+    scroll-margin-top: 24px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--border-hair);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+  .sec-num {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--accent-ember);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-right: 10px;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.015em;
+  }
+  .sec-note {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Strategy Pillar Grid (asymmetric) */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .card-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+  }
+  .card-box.accent-border {
+    border-color: var(--border-copper);
+    background: linear-gradient(160deg, #1b1512, var(--bg-surface));
+  }
+  .card-box h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    margin: 0 0 10px;
+    color: var(--ink-primary);
+  }
+  .card-box p { margin: 0 0 10px; color: var(--ink-secondary); }
+  .card-box ul { margin: 0; padding-left: 18px; color: var(--ink-secondary); }
+  .card-box li { margin-bottom: 6px; }
+  .card-box li strong { color: var(--ink-primary); }
+
+  /* Economy Checkpoint Table */
+  .econ-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .econ-col {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-md);
+    padding: 14px;
+  }
+  .econ-col.boss-col { border-top: 2px solid var(--accent-ember); }
+  .econ-tier {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent-gold);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .econ-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    padding: 3px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.05);
+    color: var(--ink-secondary);
+  }
+  .econ-row:last-child { border-bottom: none; }
+  .econ-row b { font-family: var(--font-mono); color: var(--ink-primary); font-weight: 600; }
+
+  /* Boss Matchup Cards */
+  .boss-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .pill-btn {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hair);
+    color: var(--ink-secondary);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .pill-btn:hover { border-color: var(--accent-ember); color: var(--ink-primary); }
+  .pill-btn.active {
+    background: var(--accent-ember-dim);
+    border-color: var(--accent-ember);
+    color: var(--accent-ember);
+  }
+  .boss-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .boss-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .boss-card.danger { border-left: 3px solid var(--accent-crimson); }
+  .boss-card.warn { border-left: 3px solid var(--accent-ember); }
+  .boss-card.ok { border-left: 3px solid var(--accent-jade); }
+  .boss-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .boss-name {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .boss-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .boss-death-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .badge-red { background: var(--accent-crimson-dim); color: var(--accent-crimson); }
+  .badge-amber { background: var(--accent-ember-dim); color: var(--accent-ember); }
+  .badge-green { background: var(--accent-jade-dim); color: var(--accent-jade); }
+  .badge-gold { background: var(--accent-gold-dim); color: var(--accent-gold); }
+  .badge-steel { background: var(--accent-steel-dim); color: var(--accent-steel); }
+  .boss-atks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .atk-chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-hair);
+  }
+  .boss-rule { font-size: 13px; color: var(--ink-secondary); margin: 0; }
+  .boss-counter {
+    font-size: 13px;
+    color: var(--ink-primary);
+    background: rgba(232, 126, 62, 0.08);
+    border-left: 2px solid var(--accent-ember);
+    padding: 8px 11px;
+    border-radius: 0 6px 6px 0;
+    margin: 0;
+  }
+
+  /* Interactive Tables (Cards, Perks, Monsters) */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .search-input {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hair);
+    color: var(--ink-primary);
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 13px;
+    min-width: 240px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent-ember); }
+  .table-wrap {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    text-align: left;
+    padding: 11px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border-hair);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  thead th:hover { color: var(--ink-primary); }
+  thead th.sorted { color: var(--accent-gold); }
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.1s ease;
+  }
+  tbody tr:hover { background: var(--bg-hover); }
+  tbody td {
+    padding: 9px 12px;
+    vertical-align: middle;
+  }
+  .num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+  .item-name { font-weight: 600; color: var(--ink-primary); }
+  .item-desc { font-size: 12px; color: var(--ink-muted); max-width: 340px; line-height: 1.4; }
+  .tier-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    min-width: 26px;
+    text-align: center;
+  }
+  .tier-S { background: var(--accent-gold-dim); color: var(--accent-gold); border: 1px solid rgba(228,190,92,0.35); }
+  .tier-A { background: var(--accent-jade-dim); color: var(--accent-jade); border: 1px solid rgba(62,184,130,0.3); }
+  .tier-B { background: var(--accent-steel-dim); color: var(--accent-steel); }
+  .tier-C, .tier-Rare { background: rgba(255,255,255,0.06); color: var(--ink-muted); }
+  .tier-Starter { background: var(--accent-ember-dim); color: var(--accent-ember); }
+  .tier-Avoid { background: var(--accent-crimson-dim); color: var(--accent-crimson); border: 1px solid rgba(224,83,83,0.3); }
+
+  /* Inline Rate Bar */
+  .bar-cell { min-width: 105px; }
+  .rate-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .mini-track {
+    width: 48px;
+    height: 5px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .mini-fill { height: 100%; border-radius: 3px; }
+
+  /* Two-Column Split for Curses + Trashing */
+  .split-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .curse-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-hair);
+  }
+  .curse-item:last-child { border-bottom: none; }
+  .rank-num {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent-ember);
+    min-width: 26px;
+  }
+
+  /* Prestige Ladder */
+  .prestige-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .p-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .p-card.hard { border-color: var(--border-copper); }
+  .p-lbl { font-family: var(--font-mono); font-size: 11px; color: var(--accent-gold); font-weight: 600; }
+  .p-txt { font-size: 13px; color: var(--ink-secondary); margin-top: 3px; }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .shell { grid-template-columns: 1fr; }
+    .rail { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border-hair); padding: 18px 20px; }
+    .rail-nav { flex-direction: row; flex-wrap: wrap; }
+    .rail-foot { display: none; }
+    .main { padding: 24px 20px 60px; }
+    .hero, .pillar-grid, .boss-grid, .split-2, .gauntlet-detail { grid-template-columns: 1fr; }
+    .gauntlet-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .econ-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .prestige-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail" aria-label="Guide Navigation">
+    <div>
+      <div class="rail-brand">
+        <div class="rail-sigil">Bruno Codex · P9</div>
+        <h2 class="rail-title">The Iron Wall</h2>
+        <div class="rail-sub">Level 5 · Prestige 9 · v10 AI</div>
+      </div>
+      <nav class="rail-nav">
+        <a href="#gameplan" class="active"><span class="idx">01</span> Core Gameplan</a>
+        <a href="#economy"><span class="idx">02</span> Deck &amp; Economy</a>
+        <a href="#bosses"><span class="idx">03</span> Boss Matchups</a>
+        <a href="#monsters"><span class="idx">04</span> Killer Monsters</a>
+        <a href="#cards"><span class="idx">05</span> Card Pick Rates</a>
+        <a href="#perks"><span class="idx">06</span> Perk Tier Matrix</a>
+        <a href="#curses"><span class="idx">07</span> Curses &amp; Trashing</a>
+        <a href="#prestige"><span class="idx">08</span> Prestige 1–9 Rules</a>
+      </nav>
+    </div>
+    <div class="rail-foot">
+      Dataset: <strong>400 unseen P9 runs</strong><br/>
+      Seeds: 70000..70399<br/>
+      Model: v10/latest.pt (15M)<br/>
+      Greedy: <strong>12.5%</strong> win · <strong>4.41</strong> dung
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Meteorfall: Krumit's Tale · Empirical RL Strategy Codex</div>
+        <h1>Mastering Bruno at <em>Prestige 9</em></h1>
+        <p class="hero-lead">
+          Distilled from <strong>400 unseen Prestige 9 runs</strong> of our 15M-step PPO + Expert Iteration agent (<code>v10</code>) and counterfactual IS-MCTS rescue tests. Every pick rate, perk tier, curse priority, and boss counter below is measured directly from live simulation outcomes.
+        </p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">P9 Unseen Win Rate</div>
+          <div class="kpi-val" style="color:var(--accent-gold)">12.5%</div>
+          <div class="kpi-sub">50/400 greedy (26–34% on P6–P8)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Winning Deck Armor</div>
+          <div class="kpi-val" style="color:var(--accent-steel)">14.1</div>
+          <div class="kpi-sub">Armor tiles by D8 (~52% of deck)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">#1 Must-Pick Perk</div>
+          <div class="kpi-val" style="color:var(--accent-jade)">100%</div>
+          <div class="kpi-sub">Martial Artist (93/93 · 6.58 dung)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Deadliest Boss Cliff</div>
+          <div class="kpi-val" style="color:var(--accent-crimson)">62.5%</div>
+          <div class="kpi-sub">Cardoso (0% clear w/o Toxic Blood)</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Differentiation Anchor: Interactive 9-Tier Gauntlet Strip -->
+    <div class="gauntlet-panel" aria-label="9-Tier Dungeon Survival Gauntlet">
+      <div class="gauntlet-head">
+        <h3 class="gauntlet-title">The 9-Tier Prestige 9 Gauntlet — Conditional Death Risk</h3>
+        <span class="gauntlet-hint">Click any tier (D0–D8) to inspect boss cliff &amp; target deck state</span>
+      </div>
+      <div class="gauntlet-strip" id="gauntletStrip"></div>
+      <div class="gauntlet-detail" id="gauntletDetail"></div>
+    </div>
+
+    <!-- 01. Core Gameplan -->
+    <section id="gameplan">
+      <div class="sec-head">
+        <div><span class="sec-num">01</span><h2>The Winning Macro Gameplan: "The Iron Wall"</h2></div>
+        <span class="sec-note">Why Armor + Parry beats Weapon-stacking at P9</span>
+      </div>
+      <div class="pillar-grid">
+        <div class="card-box accent-border">
+          <h3>Core Archetype: Stack High-Block Armor, Farm Parries, Scale Base Attack</h3>
+          <p>
+            At Prestige 9, you start every dungeon at <strong>half HP (4–5 HP)</strong> with <strong>4 curses by D2</strong> and <strong>+20% boss HP</strong>. Traditional weapon-heavy Bruno runs bleed out to retaliation and run out of durability. Instead, <code>v10</code> converged on an unmistakable dominant strategy:
+          </p>
+          <ul>
+            <li><strong>Build an Armor-Dense Deck (~50% Armor by D8):</strong> Snap-pick <em>Widow's Grasp</em>, <em>Spiked Shield</em>, <em>Plate Helm</em>, <em>Plate Armor</em>, <em>Battleworn Gauntlets</em>, and <em>Miner's Hat</em>. Armor triggers <strong>Parry Stuns</strong> (canceling enemy turns), fuels <em>Thorny</em> &amp; <em>Spiked Shield</em> chip damage, and heals +2 HP per parry with <em>Fencer</em> (33.8% win rate).</li>
+            <li><strong>Unarmed Scaling via Perks:</strong> Taking <em>Martial Artist</em> (100% pick rate), <em>Judicator</em> (92%), <em>Reaper</em> (91%), and <em>Sneaky</em> (74%) gives Bruno 4–6 base attack <em>without</em> consuming belt slots on weapons—leaving your belt open for 2–3 armors + Health Potion.</li>
+            <li><strong>Selective High-Impact Weapons Only:</strong> Trash weak <em>Short Swords</em> (298 trashes) and <em>Slashes</em> (254 trashes). Keep only piercing/scaling/burst finishers like <em>Spear</em>, <em>Claymore</em>, <em>Cleave</em>, or <em>Goat Axe</em> for high-armor walls (Skeleton King, Automaton V2).</li>
+          </ul>
+        </div>
+        <div class="card-box">
+          <h3>Five Non-Negotiable P9 Rules</h3>
+          <ul>
+            <li><strong>Hit 6+ Armor Before D2:</strong> Runs that die in D2 enter with <code>5.2</code> armor and <code>4.9</code> gems; survivors enter with <code>6.2</code> armor and <code>8.1</code> gems.</li>
+            <li><strong>Stop Over-Rerolling Early:</strong> D2-deaths burn <code>2.9</code> shop rerolls before D2 vs <code>1.7</code> for winners. Buy guaranteed armor instead of gambling gems on rerolls.</li>
+            <li><strong>Never Flee Blindly:</strong> Fleeing still lets the monster swing at you! Toggle armor first—<code>17.1%</code> of D5 deaths had an immediate life-saving belt action on the exact fatal turn.</li>
+            <li><strong>Respect Boss Gimmicks:</strong> 40.6% of D5 deaths and 31.2% of D2 deaths are rescued by 32-sim IS-MCTS with the <em>exact same deck</em>—mostly via Toxic Blood, Tranquilizer, and no-heal discard discipline.</li>
+            <li><strong>Purge Tongues &amp; Radiation First:</strong> Winners remove <code>1.78</code> curses per run (vs <code>0.51</code> overall), prioritizing <em>Curse of Tongues</em> 3.8× over <em>Silence</em>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Deck & Economy Checkpoints -->
+    <section id="economy">
+      <div class="sec-head">
+        <div><span class="sec-num">02</span><h2>Deck &amp; Economy Checkpoints (D0 → D8)</h2></div>
+        <span class="sec-note">Mean state of runs reaching each milestone (n=400)</span>
+      </div>
+      <div class="econ-grid" id="econGrid"></div>
+    </section>
+
+    <!-- 03. Boss Matchups -->
+    <section id="bosses">
+      <div class="sec-head">
+        <div><span class="sec-num">03</span><h2>Boss Matchups &amp; Special-Handling Counters</h2></div>
+        <span class="sec-note">All 11 bosses · exact P9 HP, death rates &amp; MCTS rescue data</span>
+      </div>
+      <div class="boss-tabs" id="bossTabs">
+        <button class="pill-btn active" data-tier="all">All 11 Bosses</button>
+        <button class="pill-btn" data-tier="2">D2 Bosses (26.5%)</button>
+        <button class="pill-btn" data-tier="5">D5 Bosses (36.6%)</button>
+        <button class="pill-btn" data-tier="7">D7 Bosses (21.9%)</button>
+        <button class="pill-btn" data-tier="8">D8 Final Boss (33.3%)</button>
+      </div>
+      <div class="boss-grid" id="bossGrid"></div>
+    </section>
+
+    <!-- 04. Killer Regular Monsters -->
+    <section id="monsters">
+      <div class="sec-head">
+        <div><span class="sec-num">04</span><h2>Deadliest Non-Boss Monsters</h2></div>
+        <span class="sec-note">Ranked by total kills across 400 unseen P9 runs</span>
+      </div>
+      <div class="table-wrap">
+        <table id="monsterTable">
+          <thead>
+            <tr>
+              <th>Monster</th>
+              <th class="num">P9 HP</th>
+              <th class="num">Armor</th>
+              <th class="num">Deaths</th>
+              <th class="num">Die / Enc</th>
+              <th class="num">Avg HP Lost</th>
+              <th class="num">Flees / Enc</th>
+              <th>Threat &amp; Handling</th>
+            </tr>
+          </thead>
+          <tbody id="monsterBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 05. Card Pick Rates -->
+    <section id="cards">
+      <div class="sec-head">
+        <div><span class="sec-num">05</span><h2>Card Pick Rates, Shop Buy Rates &amp; Win Impact</h2></div>
+        <span class="sec-note">Click any column header to sort · 64 cards tracked</span>
+      </div>
+      <div class="controls-bar">
+        <div class="boss-tabs" id="cardFilters" style="margin:0">
+          <button class="pill-btn active" data-cat="all">All Cards</button>
+          <button class="pill-btn" data-cat="Armor">Armor</button>
+          <button class="pill-btn" data-cat="Weapon">Weapons</button>
+          <button class="pill-btn" data-cat="Ability">Abilities</button>
+          <button class="pill-btn" data-cat="Item">Items / Potions</button>
+          <button class="pill-btn" data-cat="S">S-Tier Must-Picks</button>
+          <button class="pill-btn" data-cat="Starter">Starter Deck</button>
+        </div>
+        <input type="search" id="cardSearch" class="search-input" placeholder="Search card name or effect..." aria-label="Search cards" />
+      </div>
+      <div class="table-wrap">
+        <table id="cardTable">
+          <thead>
+            <tr>
+              <th data-sort="tier">Tier</th>
+              <th data-sort="name">Card</th>
+              <th data-sort="category">Type</th>
+              <th data-sort="overall_pick_rate" class="num sorted">Overall Pick % ▼</th>
+              <th data-sort="mb_rate" class="num">Mintbox %</th>
+              <th data-sort="sh_buy_rate_aff" class="num">Shop Buy %*</th>
+              <th data-sort="win_rate" class="num">Win %</th>
+              <th data-sort="avg_copies_winners" class="num">Win Qty</th>
+              <th data-sort="trashed" class="num">Trashed</th>
+              <th>Effect &amp; Stats</th>
+            </tr>
+          </thead>
+          <tbody id="cardBody"></tbody>
+        </table>
+      </div>
+      <p style="font-size:12px;color:var(--ink-muted);margin-top:8px;">
+        * <strong>Overall Pick %</strong> = (Mintbox Picks + Shop Buys) / (Mintbox Offers + Affordable Shop Offers). <strong>Shop Buy %</strong> is measured over offers where Bruno could afford the card (including post-trash gems in the same hub). <strong>Win Qty</strong> = average copies held in the final deck of winning runs.
+      </p>
+    </section>
+
+    <!-- 06. Perk Tier Matrix -->
+    <section id="perks">
+      <div class="sec-head">
+        <div><span class="sec-num">06</span><h2>Perk Pick Rates &amp; Win-Rate Matrix</h2></div>
+        <span class="sec-note">True offered-vs-picked rates · click headers to sort</span>
+      </div>
+      <div class="controls-bar">
+        <div class="boss-tabs" id="perkFilters" style="margin:0">
+          <button class="pill-btn active" data-tier="all">All Perks</button>
+          <button class="pill-btn" data-tier="S">S-Tier Core</button>
+          <button class="pill-btn" data-tier="A">A-Tier Strong</button>
+          <button class="pill-btn" data-tier="B">Situational</button>
+          <button class="pill-btn" data-tier="Avoid">Avoid / Traps</button>
+        </div>
+        <input type="search" id="perkSearch" class="search-input" placeholder="Search perk name or effect..." aria-label="Search perks" />
+      </div>
+      <div class="table-wrap">
+        <table id="perkTable">
+          <thead>
+            <tr>
+              <th data-sort="tier">Tier</th>
+              <th data-sort="name">Perk</th>
+              <th data-sort="pick_rate" class="num sorted">Pick Rate ▼</th>
+              <th data-sort="offered" class="num">Picked / Off</th>
+              <th data-sort="win_rate" class="num">Win %</th>
+              <th data-sort="avg_dung" class="num">Avg Dung</th>
+              <th data-sort="d2_clr" class="num">D2 Clr %</th>
+              <th data-sort="d5_clr" class="num">D5 Clr %</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody id="perkBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 07. Curses & Trashing -->
+    <section id="curses">
+      <div class="sec-head">
+        <div><span class="sec-num">07</span><h2>Curse Removal Priority &amp; Deck Trimming</h2></div>
+        <span class="sec-note">30 gems per curse removal · P3 + P7 add 4 curses by D2</span>
+      </div>
+      <div class="split-2">
+        <div class="card-box">
+          <h3>Curse Removal Priority (Ranked)</h3>
+          <p style="font-size:13px;">Winners remove an average of <strong>1.78 curses</strong> (vs 0.51 across all runs). Always pay 30 gems to cut healing/poison blockers first:</p>
+          <div id="curseList"></div>
+        </div>
+        <div class="card-box">
+          <h3>Starter Deck &amp; Bloat Trashing</h3>
+          <p style="font-size:13px;">Bruno starts with 10 tiles (<code>3× Short Sword</code>, <code>2× Slash</code>, <code>2× Chainmail</code>, <code>1× Bucket Helm</code>, <code>1× Minor Health</code>, <code>1× Treasure Chest</code>). Trashing weak cards earns gems AND improves draw quality for Plate Armor / Widow's Grasp:</p>
+          <div id="trashList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08. Prestige Reference -->
+    <section id="prestige">
+      <div class="sec-head">
+        <div><span class="sec-num">08</span><h2>Prestige 1–9 Difficulty Modifiers</h2></div>
+        <span class="sec-note">Exact simulator &amp; live-game rules</span>
+      </div>
+      <div class="prestige-grid">
+        <div class="p-card"><div class="p-lbl">PRESTIGE 1</div><div class="p-txt">Bruno max HP reduced by <strong>−2</strong> (10 → 8 base).</div></div>
+        <div class="p-card"><div class="p-lbl">PRESTIGE 2</div><div class="p-txt">All Shop card prices increased by <strong>+5 gems</strong>.</div></div>
+        <div class="p-card hard"><div class="p-lbl">PRESTIGE 3</div><div class="p-txt"><strong>+2 random Curses</strong> added to deck at Dungeon 1.</div></div>
+        <div class="p-card"><div class="p-lbl">PRESTIGE 4</div><div class="p-txt">Every monster gets <strong>+1 max HP</strong>.</div></div>
+        <div class="p-card"><div class="p-lbl">PRESTIGE 5</div><div class="p-txt">Tier unlock (retains P1–P4 stack; ~35–45%+ win rate for v10).</div></div>
+        <div class="p-card hard"><div class="p-lbl">PRESTIGE 6</div><div class="p-txt">Start every dungeon at <strong>half HP</strong> (<code>floor(maxHP / 2)</code>).</div></div>
+        <div class="p-card hard"><div class="p-lbl">PRESTIGE 7</div><div class="p-txt"><strong>+2 more Curses</strong> added to deck at Dungeon 2 (4 curses total).</div></div>
+        <div class="p-card hard"><div class="p-lbl">PRESTIGE 8</div><div class="p-txt">All Bosses gain <strong>+20% max HP</strong> (stacks on P4).</div></div>
+        <div class="p-card hard"><div class="p-lbl">PRESTIGE 9</div><div class="p-txt"><strong>−1 draft choice</strong> in Mintbox (2 vs 3) and Perk selection (3 vs 4).</div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const DATA = {"summary": {"model": "bruno_l5_p9_v10/latest.pt (15M steps)", "seeds": "70000..70399 (400 unseen Prestige 9 runs)", "n": 400, "wins": 50, "win_rate": 12.5, "mean_dungeons": 4.407, "winner_avg_buys": 12.9, "winner_avg_rerolls": 6.8, "winner_avg_trashes": 7.4, "winner_avg_curse_rm": 1.78, "winner_avg_flees": 3.4, "all_avg_buys": 6.1, "all_avg_rerolls": 4.2, "all_avg_trashes": 3.7, "all_avg_curse_rm": 0.51}, "funnel": [{"tier": 0, "is_boss": false, "entered": 400, "died": 0, "death_rate": 0.0}, {"tier": 1, "is_boss": false, "entered": 400, "died": 49, "death_rate": 12.2}, {"tier": 2, "is_boss": true, "entered": 351, "died": 93, "death_rate": 26.5}, {"tier": 3, "is_boss": false, "entered": 258, "died": 37, "death_rate": 14.3}, {"tier": 4, "is_boss": false, "entered": 221, "died": 30, "death_rate": 13.6}, {"tier": 5, "is_boss": true, "entered": 191, "died": 70, "death_rate": 36.6}, {"tier": 6, "is_boss": false, "entered": 121, "died": 25, "death_rate": 20.7}, {"tier": 7, "is_boss": true, "entered": 96, "died": 21, "death_rate": 21.9}, {"tier": 8, "is_boss": true, "entered": 75, "died": 25, "death_rate": 33.3}], "econ_by_tier": {"D0": {"n": 400, "gems": 0.0, "total_gems": 0.0, "deck_size": 10.0, "curses": 0.0, "weapons": 3.0, "armor": 3.0, "abilities": 2.0, "heals": 1.0, "buys": 0.0, "rerolls": 0.0, "trashes": 0.0, "curse_rm": 0.0}, "D2": {"n": 351, "gems": 7.2, "total_gems": 95.6, "deck_size": 16.9, "curses": 3.94, "weapons": 2.7, "armor": 5.9, "abilities": 5.7, "heals": 1.3, "buys": 2.8, "rerolls": 2.3, "trashes": 1.9, "curse_rm": 0.06}, "D5": {"n": 191, "gems": 11.4, "total_gems": 258.6, "deck_size": 22.0, "curses": 3.32, "weapons": 3.2, "armor": 10.2, "abilities": 5.1, "heals": 2.1, "buys": 7.4, "rerolls": 4.5, "trashes": 4.4, "curse_rm": 0.68}, "D7": {"n": 96, "gems": 34.1, "total_gems": 370.9, "deck_size": 25.7, "curses": 2.79, "weapons": 4.1, "armor": 12.5, "abilities": 5.0, "heals": 2.7, "buys": 10.2, "rerolls": 5.0, "trashes": 5.5, "curse_rm": 1.21}, "D8": {"n": 75, "gems": 8.7, "total_gems": 436.7, "deck_size": 27.3, "curses": 2.43, "weapons": 4.3, "armor": 14.1, "abilities": 4.6, "heals": 3.0, "buys": 12.4, "rerolls": 6.8, "trashes": 7.1, "curse_rm": 1.57}}, "bosses": [{"id": "Bramble", "name": "Bramble", "tier": 2, "dungeon": "BramblesArena", "dungeon_name": "Bramble's Arena", "cond_death": 26.7, "mcts_rescue": "50% (7/14)", "base_hp": 25, "p9_hp": 31, "armor": 0, "enc": 112, "deaths": 25, "die_per_enc": 22.3, "avg_hp_lost": 2.97, "flees_per_enc": 0.53, "attacks": ["Bash: 3 dmg", "Bash: 3 dmg", "Taunt: +3 arm"], "gimmick": "Discarding tiles heals 0 HP; enemies drop +1 bonus gold.", "counter": "Stop panic-discarding! Spend the extra kill gold on armor/weapons instead of wasting cards for 0 heal. Time heavy attacks on Taunt (+3 armor) turns vs Bash (3 dmg) turns; stack 6+ armor before D2."}, {"id": "SkeletonKing", "name": "Calacas", "tier": 2, "dungeon": "Boneyard", "dungeon_name": "Boneyard", "cond_death": 27.5, "mcts_rescue": "0% (0/4) — deck check!", "base_hp": 20, "p9_hp": 25, "armor": 0, "enc": 119, "deaths": 23, "die_per_enc": 19.3, "avg_hp_lost": 2.52, "flees_per_enc": 0.32, "attacks": ["Slumber: Sleep/Noop", "Hack: 4 dmg", "Slash: 5 dmg", "Hack: 4 dmg", "Slash: 5 dmg"], "gimmick": "Gains +1 permanent armor every time you slay a Skeleton or Ancient Skeleton (even while in deck — spawns with 8–9 armor!).", "counter": "Pure D2 deck check: enter D2 with 6+ armor cards (Plate Armor, Spiked Shield, Widow's Grasp) and piercing/poison/high-damage answers. Exploit his Turn-1 Slumber (Noop) to set up damage or parry his 4/5 swings."}, {"id": "GobloidKing", "name": "Goblord Waggu", "tier": 2, "dungeon": "Waggu", "dungeon_name": "Waggu", "cond_death": 25.2, "mcts_rescue": "21% (3/14)", "base_hp": 18, "p9_hp": 22, "armor": 0, "enc": 112, "deaths": 4, "die_per_enc": 3.6, "avg_hp_lost": 2.79, "flees_per_enc": 0.04, "attacks": ["Rampage: 4 dmg", "Razor: 3 dmg, -3 self", "Bite: 4 dmg, Quick"], "gimmick": "All Gobloids gain +1 attack; 3× Tranquilizer (3-charge Sleep) shuffled into deck.", "counter": "Gobloid Knucklehead (22 deaths!) is far deadlier than the boss (4 deaths). STOP discarding Tranquilizer (v10 discarded 81%!) — buy it for 3 gold to Sleep boosted Knuckleheads and GobloidKing's Quick 5-dmg Bite."}, {"id": "Cardoso", "name": "Cardoso", "tier": 5, "dungeon": "SanguineGrotto", "dungeon_name": "Sanguine Grotto", "cond_death": 62.5, "mcts_rescue": "40% (4/10)", "base_hp": 40, "p9_hp": 49, "armor": 0, "enc": 42, "deaths": 16, "die_per_enc": 38.1, "avg_hp_lost": 2.81, "flees_per_enc": 1.0, "attacks": ["Drain: 4 dmg, +3 HP", "Drain: 4 dmg, +3 HP", "Slumber: +6 HP"], "gimmick": "4× Toxic Blood shuffled into deck. Acquire Toxic Blood by acquiring ANY tile in the same row. While held, neither you NOR Cardoso can heal.", "counter": "#1 DEADLIEST BOSS (0% clear without Toxic Blood vs 60% clear WITH it!). Heal up early before Cardoso arrives, then deliberately acquire a same-row tile to lock 1 Toxic Blood into your belt BEFORE fighting Cardoso—and never replace it out until he dies."}, {"id": "Itchitah", "name": "Itchitah", "tier": 5, "dungeon": "GlowtechRetreat", "dungeon_name": "Glowtech Retreat", "cond_death": 48.8, "mcts_rescue": "27% (3/11)", "base_hp": 60, "p9_hp": 73, "armor": 0, "enc": 37, "deaths": 13, "die_per_enc": 35.1, "avg_hp_lost": 4.19, "flees_per_enc": 0.59, "attacks": ["Power Surge: 6 dmg, -4 self", "Power Surge: 6 dmg, -4 self", "Electrify: 4 dmg, Disarm", "Jolt: 4 dmg, Quick"], "gimmick": "Shuffles The Perfect Storm into deck (acquiring any tile deals 2 dmg to you & 2 piercing dmg to adjacent enemies). Power Surge hits for 6 dmg (4 self-dmg); Electrify Disarms.", "counter": "Block/Parry Power Surge—Itchitah kills himself with 4 self-damage per swing! Use Perfect Storm's 2 piercing splash selectively to crack 6-armor Automaton V2s and 4-armor Royal Guards without losing belt durability."}, {"id": "GhostKing", "name": "Ghost King", "tier": 5, "dungeon": "GhostKingsCrypt", "dungeon_name": "Ghost King's Crypt", "cond_death": 23.1, "mcts_rescue": "60% (3/5)", "base_hp": 45, "p9_hp": 55, "armor": 0, "enc": 49, "deaths": 9, "die_per_enc": 18.4, "avg_hp_lost": 7.27, "flees_per_enc": 0.35, "attacks": ["Reap: 3 dmg, +1 HP", "Reap: 3 dmg, +1 HP", "Execute: 6 dmg"], "gimmick": "Every discard destroys the top card of the dungeon deck (Ghost King cannot be destroyed this way).", "counter": "Use discards strategically when nextTile is a nasty Zealnut/Curse/AncientSkeleton, NOT when it's a core armor piece. Save high block or stun for Execute (6 dmg); parry his Reap (3 dmg, +1 heal) turns."}, {"id": "Elmer", "name": "Elmer", "tier": 5, "dungeon": "ThousandYearForest", "dungeon_name": "Thousand-Year Forest", "cond_death": 16.0, "mcts_rescue": "50% (3/6)", "base_hp": 90, "p9_hp": 109, "armor": 0, "enc": 49, "deaths": 6, "die_per_enc": 12.2, "avg_hp_lost": 5.53, "flees_per_enc": 0.37, "attacks": ["Bash: 3 dmg", "Bash: 3 dmg", "Regenerate: +4 HP", "Flail: 8 dmg", "Bash: 3 dmg"], "gimmick": "90+ HP tank; takes double damage while Stunned, and takes 5 dmg whenever you slay a Treant.", "counter": "Easiest D5 boss (16% death). Kill Treants by stripping their 12 armor (they auto-die at 0 armor) for free 5-dmg chunks on Elmer, and chain Parry-Stuns with Fencer/Brawler to melt him during double-damage windows."}, {"id": "Dragon", "name": "Bartholomew", "tier": 7, "dungeon": "MagmaVents", "dungeon_name": "Magma Vents", "cond_death": 48.3, "mcts_rescue": "N/A (D7)", "base_hp": 70, "p9_hp": 85, "armor": 0, "enc": 27, "deaths": 10, "die_per_enc": 37.0, "avg_hp_lost": 8.56, "flees_per_enc": 0.7, "attacks": ["Tail Whip: 3 dmg", "Claw: 4 dmg", "Dragonbreath: 5 dmg, Piercing"], "gimmick": "Burns adjacent tiles on move; Dragonbreath deals 5 PIERCING damage. Crossing 60 / 40 / 20 HP Stuns him (canceling his attack!) + applies Burn(2) and flies him back into the deck.", "counter": "Hardest D7 boss (48% death vs ~10% for other D7s). ALWAYS look to push Dragon across 60 / 40 / 20 HP on Dragonbreath turns—the flyaway Stun cancels his 5-piercing hit completely! Clear Harpies before they hit bottom row."}, {"id": "TheExile", "name": "The Exile", "tier": 7, "dungeon": "SectorZero", "dungeon_name": "Sector Zero", "cond_death": 11.4, "mcts_rescue": "N/A (D7)", "base_hp": 40, "p9_hp": 49, "armor": 0, "enc": 33, "deaths": 2, "die_per_enc": 6.1, "avg_hp_lost": 9.09, "flees_per_enc": 1.06, "attacks": ["Thrust: 3 dmg, Piercing", "Poke: 2 dmg, +2 arm", "Stab: 3 dmg, Quick"], "gimmick": "Untargetable while other enemies remain on the board; deals Piercing Thrust (3) and Quick Stab (3).", "counter": "Clear board minions cleanly first (watch Viking's no-armor lock and Biker's +1 atk/round scaling), then burn Exile down with your stacked late-game armor + Martial Artist / Thorns."}, {"id": "Swampalina", "name": "Swampalina", "tier": 7, "dungeon": "ToxicVault", "dungeon_name": "Toxic Vault", "cond_death": 9.4, "mcts_rescue": "N/A (D7)", "base_hp": 40, "p9_hp": 49, "armor": 0, "enc": 31, "deaths": 2, "die_per_enc": 6.5, "avg_hp_lost": 6.19, "flees_per_enc": 1.26, "attacks": ["Witch's Brew: 3 dmg, Poison", "Corrode: 3 dmg, Piercing", "Haunt: Poison, Disarm", "Cackle: +5 arm", "Cackle: +5 arm"], "gimmick": "Enemies apply Poison (1) on spawn; heavy Poison + Disarm + Piercing kit.", "counter": "Easiest D7 boss (9.4% death) once your Iron Wall is online. Keep HP buffered with Vampire/Fencer/Health Potions to absorb passive spawn poison, and burst her down before Poison stacks compound."}, {"id": "Uberlich", "name": "Uberlich", "tier": 8, "dungeon": "Nukropolis", "dungeon_name": "Nukropolis (Final Boss)", "cond_death": 33.3, "mcts_rescue": "N/A (D8)", "base_hp": 70, "p9_hp": 85, "armor": 0, "enc": 65, "deaths": 13, "die_per_enc": 20.0, "avg_hp_lost": 5.51, "flees_per_enc": 0.35, "attacks": ["Doom!: 4 dmg", "Doom!: 4 dmg", "Meteorfall: 10 dmg", "Shadowstorm: 8 dmg", "Recharge: Sleep/Noop"], "gimmick": "Shuffles 6× Megaton (pay 3 HP to remove, or take 5 HP if it reaches bottom row). Doom! puts Doom curses into belt (4 Dooms = instant 99 lethal); Meteorfall hits for 10 dmg!", "counter": "67–79% conversion once reached! Remove Megatons safely (never let them hit bottom row for 5 dmg), NEVER hold 4 Dooms in belt, and stack 10+ block or Parry/Stun on Meteorfall (10 dmg) turns."}], "reg_killers": [{"id": "Cooltist", "name": "Kooltist", "is_boss": false, "base_hp": 8, "p9_hp": 9, "armor": 0, "enc": 1261, "deaths": 24, "die_per_enc": 1.9, "avg_hp_lost": 1.02, "flees_per_enc": 0.0, "attacks": ["Shadowbolt: 4 dmg, -2 self", "Shadowbolt: 4 dmg, -2 self"], "special": "This enemy doesn't have any special powers or effects"}, {"id": "GobloidKnucklehead", "name": "Buckethead", "is_boss": false, "base_hp": 8, "p9_hp": 9, "armor": 0, "enc": 968, "deaths": 22, "die_per_enc": 2.3, "avg_hp_lost": 1.22, "flees_per_enc": 0.01, "attacks": ["Tackle: 3 dmg", "Stab: 2 dmg", "Poke: 1 dmg, +1 arm"], "special": "When this enemy is defeated, put a copy of Stupidity into your inventory"}, {"id": "WindRunner", "name": "Windrunner", "is_boss": false, "base_hp": 12, "p9_hp": 13, "armor": 0, "enc": 565, "deaths": 18, "die_per_enc": 3.2, "avg_hp_lost": 1.03, "flees_per_enc": 0.11, "attacks": ["Dive: 4 dmg, Quick", "Ravage: 5 dmg", "Ravage: 1 dmg, +5 arm"], "special": "This enemy is flying! You can't equip weapons until after this enemy attacks"}, {"id": "Trickster", "name": "Trickster", "is_boss": false, "base_hp": 6, "p9_hp": 7, "armor": 0, "enc": 815, "deaths": 17, "die_per_enc": 2.1, "avg_hp_lost": 3.11, "flees_per_enc": 0.05, "attacks": ["Poison Dart: Quick, Poison", "Blow Dart: 3 dmg", "Blow Dart: 3 dmg"], "special": "You'll never see it coming! This enemy starts with stealth, preventing you from targeting it until you attack in battle"}, {"id": "Harpy", "name": "Punk", "is_boss": false, "base_hp": 8, "p9_hp": 9, "armor": 0, "enc": 1149, "deaths": 16, "die_per_enc": 1.4, "avg_hp_lost": 3.25, "flees_per_enc": 0.01, "attacks": ["Dive: 3 dmg, Piercing", "Swoop: 6 dmg"], "special": "If this enemy reaches the bottom row, you take 2 damage."}, {"id": "Viking", "name": "Nuke Viking", "is_boss": false, "base_hp": 8, "p9_hp": 9, "armor": 0, "enc": 561, "deaths": 14, "die_per_enc": 2.5, "avg_hp_lost": 3.85, "flees_per_enc": 0.03, "attacks": ["Thrust: 3 dmg, Quick", "Ravage: 4 dmg", "Rage Strike: 6 dmg"], "special": "Can't equip armor against this enemy"}, {"id": "Biker", "name": "Mutant Biker", "is_boss": false, "base_hp": 10, "p9_hp": 11, "armor": 0, "enc": 315, "deaths": 13, "die_per_enc": 4.1, "avg_hp_lost": 1.73, "flees_per_enc": 0.03, "attacks": ["Bash: 5 dmg", "Thrash: Sleep/Noop", "Bash: 5 dmg"], "special": "You won't like him when he's angry! After each round, his attack icon increases by 1."}, {"id": "AutomatonV2", "name": "Nukr0mancer v2.0", "is_boss": false, "base_hp": 6, "p9_hp": 7, "armor": 6, "enc": 616, "deaths": 12, "die_per_enc": 1.9, "avg_hp_lost": 1.86, "flees_per_enc": 0.04, "attacks": ["Shields Up: +4 arm", "Laser Cannon: 6 dmg, +1 arm", "Crackle: 6 dmg", "Shield: +4 arm", "Self Destruct: 8 dmg, -99 self"], "special": "This enemy doesn't have any special powers or effects"}, {"id": "Knave", "name": "Wasteland Thug", "is_boss": false, "base_hp": 9, "p9_hp": 10, "armor": 0, "enc": 270, "deaths": 9, "die_per_enc": 3.3, "avg_hp_lost": 2.76, "flees_per_enc": 0.6, "attacks": ["Ravage: Poison, Wound", "Stab: 2 dmg, Poison", "Stab: 2 dmg, Poison"], "special": "Applies wound to vulnerable enemies to weaken them, before striking with deadly poison!"}, {"id": "AncientSkeleton", "name": "Ancient Skeleton", "is_boss": false, "base_hp": 6, "p9_hp": 7, "armor": 2, "enc": 928, "deaths": 9, "die_per_enc": 1.0, "avg_hp_lost": 1.62, "flees_per_enc": 0.0, "attacks": ["Hack: 3 dmg", "Slash: 2 dmg"], "special": "This well-armored and fashionable dude starts battle with 2 armor"}, {"id": "Cococat", "name": "Cococat", "is_boss": false, "base_hp": 10, "p9_hp": 11, "armor": 0, "enc": 352, "deaths": 7, "die_per_enc": 2.0, "avg_hp_lost": 4.51, "flees_per_enc": 0.04, "attacks": ["Ravage: 4 dmg, Piercing", "Bite: 4 dmg, Quick"], "special": "Acquiring a tile in the same row costs 2 heart"}, {"id": "Zealnut", "name": "Zealnut", "is_boss": false, "base_hp": 14, "p9_hp": 15, "armor": 0, "enc": 451, "deaths": 7, "die_per_enc": 1.6, "avg_hp_lost": 3.15, "flees_per_enc": 0.02, "attacks": ["Shadowbolt: 8 dmg, -3 self", "Life Tap: -3 self"], "special": "This enemy doesn't have any special powers or effects"}, {"id": "Bear", "name": "Barbearian", "is_boss": false, "base_hp": 8, "p9_hp": 9, "armor": 0, "enc": 357, "deaths": 7, "die_per_enc": 2.0, "avg_hp_lost": 1.54, "flees_per_enc": 0.15, "attacks": ["Armor Up: +4 arm", "Clobber: 5 dmg", "Poke: 2 dmg, +2 arm"], "special": "Watch out - after blocking on the first turn, this guy hits - HARD!"}, {"id": "JackalAssassin", "name": "Assassin", "is_boss": false, "base_hp": 12, "p9_hp": 13, "armor": 0, "enc": 277, "deaths": 6, "die_per_enc": 2.2, "avg_hp_lost": 2.12, "flees_per_enc": 0.05, "attacks": ["Slay: 5 dmg, Quick", "Pierce: 4 dmg, Piercing", "Ravage: 6 dmg"], "special": "This enemy starts with stealth, preventing you from targeting it until you attack in battle"}], "cards": [{"id": "PlateArmor", "name": "Plate Armor", "category": "Armor", "rarity": "Common", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 20, "dmg": 0, "blk": 4, "heal": 0, "dur": 3, "desc": "Cost increased by 1 for each other item in your inventory", "mb_off": 101, "mb_pk": 101, "mb_rate": 100.0, "sh_off": 553, "sh_aff": 502, "sh_buy": 502, "sh_buy_rate_aff": 100.0, "overall_pick_rate": 100.0, "trashed": 0, "owned_runs": 278, "win_rate": 17.6, "avg_dung": 5.23, "avg_copies_winners": 2.88, "avg_copies_all": 1.51, "board_acq": 1602, "board_disc": 67, "tier": "S", "sh_buy_rate_all": 90.8, "tot_offers": 603}, {"id": "WidowsGrasp", "name": "Widow's Grasp", "category": "Armor", "rarity": "Rare", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 30, "dmg": 0, "blk": 4, "heal": 0, "dur": 3, "desc": "When you parry, add a copy of SpiderBite to your inventory", "mb_off": 56, "mb_pk": 56, "mb_rate": 100.0, "sh_off": 353, "sh_aff": 351, "sh_buy": 351, "sh_buy_rate_aff": 100.0, "overall_pick_rate": 100.0, "trashed": 0, "owned_runs": 206, "win_rate": 24.3, "avg_dung": 6.19, "avg_copies_winners": 2.52, "avg_copies_all": 1.02, "board_acq": 1541, "board_disc": 3, "tier": "S", "sh_buy_rate_all": 99.4, "tot_offers": 407}, {"id": "SpikedShield", "name": "Spiked Shield", "category": "Armor", "rarity": "Common", "starter_qty": 0, "gold_cost": 4, "shop_gems_p9": 20, "dmg": 0, "blk": 4, "heal": 0, "dur": 3, "desc": "While this item is equipped, you have Thorns (2)", "mb_off": 81, "mb_pk": 81, "mb_rate": 100.0, "sh_off": 394, "sh_aff": 379, "sh_buy": 379, "sh_buy_rate_aff": 100.0, "overall_pick_rate": 100.0, "trashed": 0, "owned_runs": 240, "win_rate": 19.2, "avg_dung": 5.52, "avg_copies_winners": 2.26, "avg_copies_all": 1.15, "board_acq": 1408, "board_disc": 55, "tier": "S", "sh_buy_rate_all": 96.2, "tot_offers": 460}, {"id": "PlateHelm", "name": "Plate Helm", "category": "Armor", "rarity": "Common", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 20, "dmg": 0, "blk": 6, "heal": 0, "dur": 3, "desc": "When you activate this, deactivate any active weapons", "mb_off": 60, "mb_pk": 60, "mb_rate": 100.0, "sh_off": 434, "sh_aff": 399, "sh_buy": 399, "sh_buy_rate_aff": 100.0, "overall_pick_rate": 100.0, "trashed": 0, "owned_runs": 260, "win_rate": 18.1, "avg_dung": 5.4, "avg_copies_winners": 2.22, "avg_copies_all": 1.15, "board_acq": 1350, "board_disc": 25, "tier": "S", "sh_buy_rate_all": 91.9, "tot_offers": 459}, {"id": "BattlewornGauntlets", "name": "Battleworn Gauntlets", "category": "Armor", "rarity": "Rare", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 30, "dmg": 0, "blk": 3, "heal": 0, "dur": 3, "desc": "Whenever you acquire a weapon, restore 1 durability to this item", "mb_off": 66, "mb_pk": 60, "mb_rate": 90.9, "sh_off": 310, "sh_aff": 227, "sh_buy": 184, "sh_buy_rate_aff": 81.1, "overall_pick_rate": 83.3, "trashed": 0, "owned_runs": 167, "win_rate": 21.6, "avg_dung": 5.8, "avg_copies_winners": 1.34, "avg_copies_all": 0.61, "board_acq": 626, "board_disc": 90, "tier": "S", "sh_buy_rate_all": 59.4, "tot_offers": 293}, {"id": "OniguardHelm", "name": "Demon's Blood Helm", "category": "Armor", "rarity": "Epic", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 45, "dmg": 0, "blk": 4, "heal": 0, "dur": 2, "desc": "After your opponent attacks you, restore health equal to your base attack", "mb_off": 13, "mb_pk": 13, "mb_rate": 100.0, "sh_off": 198, "sh_aff": 71, "sh_buy": 46, "sh_buy_rate_aff": 64.8, "overall_pick_rate": 70.2, "trashed": 0, "owned_runs": 53, "win_rate": 28.3, "avg_dung": 6.34, "avg_copies_winners": 0.32, "avg_copies_all": 0.15, "board_acq": 194, "board_disc": 0, "tier": "S", "sh_buy_rate_all": 23.2, "tot_offers": 84}, {"id": "HealthPotion", "name": "Health Potion", "category": "Item", "rarity": "Common", "starter_qty": 0, "gold_cost": 0, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 3, "desc": "Restore 2 health", "mb_off": 99, "mb_pk": 85, "mb_rate": 85.9, "sh_off": 484, "sh_aff": 421, "sh_buy": 266, "sh_buy_rate_aff": 63.2, "overall_pick_rate": 67.5, "trashed": 0, "owned_runs": 205, "win_rate": 22.4, "avg_dung": 5.93, "avg_copies_winners": 1.98, "avg_copies_all": 0.88, "board_acq": 1296, "board_disc": 0, "tier": "A", "sh_buy_rate_all": 55.0, "tot_offers": 520}, {"id": "MinersHat", "name": "Miner's Hat", "category": "Armor", "rarity": "Rare", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 30, "dmg": 0, "blk": 2, "heal": 0, "dur": 3, "desc": "When you parry with this item, gain 1 gold", "mb_off": 23, "mb_pk": 23, "mb_rate": 100.0, "sh_off": 386, "sh_aff": 306, "sh_buy": 147, "sh_buy_rate_aff": 48.0, "overall_pick_rate": 51.7, "trashed": 0, "owned_runs": 139, "win_rate": 23.7, "avg_dung": 5.84, "avg_copies_winners": 0.88, "avg_copies_all": 0.42, "board_acq": 459, "board_disc": 32, "tier": "A", "sh_buy_rate_all": 38.1, "tot_offers": 329}, {"id": "Spear", "name": "Spear", "category": "Weapon", "rarity": "Common", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 20, "dmg": 4, "blk": 0, "heal": 0, "dur": 2, "desc": "Piercing", "mb_off": 120, "mb_pk": 88, "mb_rate": 73.3, "sh_off": 527, "sh_aff": 463, "sh_buy": 94, "sh_buy_rate_aff": 20.3, "overall_pick_rate": 31.2, "trashed": 0, "owned_runs": 136, "win_rate": 21.3, "avg_dung": 5.8, "avg_copies_winners": 0.98, "avg_copies_all": 0.46, "board_acq": 126, "board_disc": 235, "tier": "A", "sh_buy_rate_all": 17.8, "tot_offers": 583}, {"id": "GoatAxe", "name": "Goat Axe", "category": "Weapon", "rarity": "Common", "starter_qty": 0, "gold_cost": 1, "shop_gems_p9": 20, "dmg": 1, "blk": 0, "heal": 0, "dur": 3, "desc": "Your attack has blitz", "mb_off": 82, "mb_pk": 73, "mb_rate": 89.0, "sh_off": 530, "sh_aff": 458, "sh_buy": 46, "sh_buy_rate_aff": 10.0, "overall_pick_rate": 22.0, "trashed": 50, "owned_runs": 97, "win_rate": 22.7, "avg_dung": 6.06, "avg_copies_winners": 0.22, "avg_copies_all": 0.17, "board_acq": 20, "board_disc": 172, "tier": "A", "sh_buy_rate_all": 8.7, "tot_offers": 540}, {"id": "Cleave", "name": "Cleave", "category": "Ability", "rarity": "Rare", "starter_qty": 0, "gold_cost": 1, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Deal 5 damage to all enemies in the bottom row. Exhaust", "mb_off": 58, "mb_pk": 52, "mb_rate": 89.7, "sh_off": 289, "sh_aff": 211, "sh_buy": 6, "sh_buy_rate_aff": 2.8, "overall_pick_rate": 21.6, "trashed": 0, "owned_runs": 49, "win_rate": 24.5, "avg_dung": 5.8, "avg_copies_winners": 0.26, "avg_copies_all": 0.14, "board_acq": 132, "board_disc": 75, "tier": "A", "sh_buy_rate_all": 2.1, "tot_offers": 269}, {"id": "Drums", "name": "War Drums", "category": "Item", "rarity": "Rare", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 3, "desc": "Enemy's current action becomes 'Attack (2)'", "mb_off": 80, "mb_pk": 54, "mb_rate": 67.5, "sh_off": 297, "sh_aff": 219, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 18.1, "trashed": 38, "owned_runs": 45, "win_rate": 17.8, "avg_dung": 5.84, "avg_copies_winners": 0.06, "avg_copies_all": 0.04, "board_acq": 1, "board_disc": 31, "tier": "B", "sh_buy_rate_all": 0.0, "tot_offers": 299}, {"id": "Claymore", "name": "Claymore", "category": "Weapon", "rarity": "Rare", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 30, "dmg": 7, "blk": 0, "heal": 0, "dur": 2, "desc": "While this weapon is active, you can't activate other weapons", "mb_off": 62, "mb_pk": 56, "mb_rate": 90.3, "sh_off": 342, "sh_aff": 268, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 17.0, "trashed": 1, "owned_runs": 52, "win_rate": 23.1, "avg_dung": 5.87, "avg_copies_winners": 0.28, "avg_copies_all": 0.14, "board_acq": 84, "board_disc": 31, "tier": "A", "sh_buy_rate_all": 0.0, "tot_offers": 330}, {"id": "Screwdriver", "name": "Screwdriver", "category": "Weapon", "rarity": "Epic", "starter_qty": 0, "gold_cost": 1, "shop_gems_p9": 45, "dmg": 1, "blk": 0, "heal": 0, "dur": 3, "desc": "Depleted: Restore 1 durability to items in your inventory", "mb_off": 25, "mb_pk": 12, "mb_rate": 48.0, "sh_off": 114, "sh_aff": 47, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 16.7, "trashed": 5, "owned_runs": 12, "win_rate": 16.7, "avg_dung": 5.75, "avg_copies_winners": 0.02, "avg_copies_all": 0.02, "board_acq": 2, "board_disc": 13, "tier": "B", "sh_buy_rate_all": 0.0, "tot_offers": 72}, {"id": "GreatAxe", "name": "My Axe", "category": "Weapon", "rarity": "Rare", "starter_qty": 0, "gold_cost": 16, "shop_gems_p9": 30, "dmg": 6, "blk": 0, "heal": 0, "dur": 3, "desc": "While this item is visible in the dungeon, reduce its cost by 2 when you defeat an enemy", "mb_off": 69, "mb_pk": 42, "mb_rate": 60.9, "sh_off": 282, "sh_aff": 189, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 16.3, "trashed": 28, "owned_runs": 42, "win_rate": 31.0, "avg_dung": 5.88, "avg_copies_winners": 0.02, "avg_copies_all": 0.04, "board_acq": 41, "board_disc": 10, "tier": "B", "sh_buy_rate_all": 0.0, "tot_offers": 258}, {"id": "DeathblowKatana", "name": "Deathblow Katana", "category": "Weapon", "rarity": "Epic", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 45, "dmg": 9, "blk": 0, "heal": 0, "dur": 3, "desc": "This weapon can only be equipped immediately after parrying an enemy attack", "mb_off": 31, "mb_pk": 18, "mb_rate": 58.1, "sh_off": 194, "sh_aff": 80, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 16.2, "trashed": 17, "owned_runs": 16, "win_rate": 18.8, "avg_dung": 5.69, "avg_copies_winners": 0.0, "avg_copies_all": 0.0, "board_acq": 1, "board_disc": 9, "tier": "B", "sh_buy_rate_all": 0.0, "tot_offers": 111}, {"id": "Smashgud", "name": "Smashgud", "category": "Weapon", "rarity": "Epic", "starter_qty": 0, "gold_cost": 5, "shop_gems_p9": 45, "dmg": 5, "blk": 0, "heal": 0, "dur": 3, "desc": "When you attack with this weapon, increase its damage by 1 for the remainder of this dungeon", "mb_off": 13, "mb_pk": 11, "mb_rate": 84.6, "sh_off": 194, "sh_aff": 95, "sh_buy": 5, "sh_buy_rate_aff": 5.3, "overall_pick_rate": 14.8, "trashed": 0, "owned_runs": 15, "win_rate": 20.0, "avg_dung": 6.73, "avg_copies_winners": 0.08, "avg_copies_all": 0.04, "board_acq": 29, "board_disc": 16, "tier": "B", "sh_buy_rate_all": 2.6, "tot_offers": 108}, {"id": "Thrust", "name": "Thrust", "category": "Ability", "rarity": "Rare", "starter_qty": 0, "gold_cost": 0, "shop_gems_p9": 30, "dmg": 2, "blk": 0, "heal": 0, "dur": 0, "desc": "Gain 1 gold when you acquire this. While equipped, your next attack is piercing and does +2 damage (requires weapon). Exhaust.", "mb_off": 93, "mb_pk": 48, "mb_rate": 51.6, "sh_off": 317, "sh_aff": 236, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 14.6, "trashed": 45, "owned_runs": 48, "win_rate": 22.9, "avg_dung": 5.94, "avg_copies_winners": 0.0, "avg_copies_all": 0.01, "board_acq": 1, "board_disc": 40, "tier": "B", "sh_buy_rate_all": 0.0, "tot_offers": 329}, {"id": "Slam", "name": "Slam", "category": "Ability", "rarity": "Rare", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Deal 10 damage to an enemy. Exhaust", "mb_off": 91, "mb_pk": 46, "mb_rate": 50.5, "sh_off": 312, "sh_aff": 227, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 14.5, "trashed": 31, "owned_runs": 45, "win_rate": 22.2, "avg_dung": 5.47, "avg_copies_winners": 0.06, "avg_copies_all": 0.04, "board_acq": 15, "board_disc": 42, "tier": "B", "sh_buy_rate_all": 0.0, "tot_offers": 318}, {"id": "PirateLockbox", "name": "Pirate Lockbox", "category": "Item", "rarity": "Rare", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 1, "desc": "Use to draft a random item", "mb_off": 45, "mb_pk": 34, "mb_rate": 75.6, "sh_off": 280, "sh_aff": 214, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 13.1, "trashed": 27, "owned_runs": 34, "win_rate": 32.4, "avg_dung": 6.35, "avg_copies_winners": 0.0, "avg_copies_all": 0.02, "board_acq": 111, "board_disc": 41, "tier": "A", "sh_buy_rate_all": 0.0, "tot_offers": 259}, {"id": "FlaskOfRehydration", "name": "Flask of Rehydration", "category": "Item", "rarity": "Common", "starter_qty": 0, "gold_cost": 0, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 3, "desc": "Use to restore 1 health. Whenever you discard a tile, restore 1 durability", "mb_off": 90, "mb_pk": 59, "mb_rate": 65.6, "sh_off": 425, "sh_aff": 385, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 12.4, "trashed": 57, "owned_runs": 57, "win_rate": 15.8, "avg_dung": 5.33, "avg_copies_winners": 0.02, "avg_copies_all": 0.01, "board_acq": 82, "board_disc": 21, "tier": "B", "sh_buy_rate_all": 0.0, "tot_offers": 475}, {"id": "CaptainsCutlass", "name": "Captain's Cutlass", "category": "Weapon", "rarity": "Rare", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 30, "dmg": 4, "blk": 0, "heal": 0, "dur": 3, "desc": "When you acquire this, gain 1 gold for each enemy in the same row or column as this item", "mb_off": 42, "mb_pk": 36, "mb_rate": 85.7, "sh_off": 322, "sh_aff": 258, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 12.0, "trashed": 2, "owned_runs": 36, "win_rate": 30.6, "avg_dung": 5.75, "avg_copies_winners": 0.22, "avg_copies_all": 0.09, "board_acq": 37, "board_disc": 24, "tier": "A", "sh_buy_rate_all": 0.0, "tot_offers": 300}, {"id": "AmanitaEssence", "name": "Amanita Essence", "category": "Item", "rarity": "Epic", "starter_qty": 0, "gold_cost": 0, "shop_gems_p9": 45, "dmg": 0, "blk": 0, "heal": 0, "dur": 3, "desc": "Reduce the cost of target ability by 1", "mb_off": 18, "mb_pk": 13, "mb_rate": 72.2, "sh_off": 204, "sh_aff": 92, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 11.8, "trashed": 0, "owned_runs": 13, "win_rate": 15.4, "avg_dung": 5.77, "avg_copies_winners": 0.04, "avg_copies_all": 0.03, "board_acq": 2, "board_disc": 76, "tier": "B", "sh_buy_rate_all": 0.0, "tot_offers": 110}, {"id": "LiquidArmor", "name": "Liquid Armor", "category": "Item", "rarity": "Rare", "starter_qty": 0, "gold_cost": 1, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 2, "desc": "Use to gain 3 block this round in combat", "mb_off": 52, "mb_pk": 32, "mb_rate": 61.5, "sh_off": 308, "sh_aff": 239, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 11.0, "trashed": 22, "owned_runs": 32, "win_rate": 25.0, "avg_dung": 5.59, "avg_copies_winners": 0.02, "avg_copies_all": 0.03, "board_acq": 79, "board_disc": 34, "tier": "B", "sh_buy_rate_all": 0.0, "tot_offers": 291}, {"id": "Tranquilizer", "name": "Tranquilizer", "category": "Item", "rarity": "Rare", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 3, "desc": "In battle, replace enemy's current action with Sleep", "mb_off": 47, "mb_pk": 37, "mb_rate": 78.7, "sh_off": 394, "sh_aff": 297, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 10.8, "trashed": 2, "owned_runs": 34, "win_rate": 14.7, "avg_dung": 5.5, "avg_copies_winners": 0.1, "avg_copies_all": 0.09, "board_acq": 41, "board_disc": 373, "tier": "A", "sh_buy_rate_all": 0.0, "tot_offers": 344}, {"id": "Lionguard", "name": "Lionguard", "category": "Armor", "rarity": "Rare", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 30, "dmg": 0, "blk": 8, "heal": 0, "dur": 3, "desc": "The block value of this item is reduced to 0 if your opponent's action has attack icon of 3 or less", "mb_off": 47, "mb_pk": 35, "mb_rate": 74.5, "sh_off": 366, "sh_aff": 286, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 10.5, "trashed": 3, "owned_runs": 33, "win_rate": 39.4, "avg_dung": 6.39, "avg_copies_winners": 0.28, "avg_copies_all": 0.08, "board_acq": 41, "board_disc": 4, "tier": "B", "sh_buy_rate_all": 0.0, "tot_offers": 333}, {"id": "DragonsGold", "name": "Dragon's Gold", "category": "Item", "rarity": "Rare", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 3, "desc": "Convert target item into 5 gold", "mb_off": 35, "mb_pk": 23, "mb_rate": 65.7, "sh_off": 292, "sh_aff": 199, "sh_buy": 1, "sh_buy_rate_aff": 0.5, "overall_pick_rate": 10.3, "trashed": 11, "owned_runs": 24, "win_rate": 16.7, "avg_dung": 5.29, "avg_copies_winners": 0.02, "avg_copies_all": 0.03, "board_acq": 0, "board_disc": 94, "tier": "B", "sh_buy_rate_all": 0.3, "tot_offers": 234}, {"id": "Tentacle", "name": "Okto's Arm", "category": "Weapon", "rarity": "Rare", "starter_qty": 0, "gold_cost": 4, "shop_gems_p9": 30, "dmg": 5, "blk": 0, "heal": 0, "dur": 3, "desc": "At the end of each round in battle, increase this weapon's damage by 1 (resets after battle)", "mb_off": 58, "mb_pk": 26, "mb_rate": 44.8, "sh_off": 293, "sh_aff": 221, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 9.3, "trashed": 22, "owned_runs": 23, "win_rate": 21.7, "avg_dung": 5.87, "avg_copies_winners": 0.0, "avg_copies_all": 0.01, "board_acq": 18, "board_disc": 16, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 279}, {"id": "Crossbow", "name": "Crossbow", "category": "Weapon", "rarity": "Common", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 3, "desc": "Ranged. Deal 2 piercing damage to target enemy in the top or middle row", "mb_off": 100, "mb_pk": 45, "mb_rate": 45.0, "sh_off": 445, "sh_aff": 391, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 9.2, "trashed": 29, "owned_runs": 45, "win_rate": 20.0, "avg_dung": 5.42, "avg_copies_winners": 0.0, "avg_copies_all": 0.04, "board_acq": 6, "board_disc": 54, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 491}, {"id": "Boast", "name": "Boast", "category": "Ability", "rarity": "Rare", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Increase max health by 4 and exhaust. If this reaches the bottom row, health bonus gains +2 for rest of dungeon. Shuffle back into deck", "mb_off": 53, "mb_pk": 28, "mb_rate": 52.8, "sh_off": 367, "sh_aff": 267, "sh_buy": 1, "sh_buy_rate_aff": 0.4, "overall_pick_rate": 9.1, "trashed": 15, "owned_runs": 29, "win_rate": 27.6, "avg_dung": 6.21, "avg_copies_winners": 0.04, "avg_copies_all": 0.04, "board_acq": 4, "board_disc": 56, "tier": "C", "sh_buy_rate_all": 0.3, "tot_offers": 320}, {"id": "Flex", "name": "Flex", "category": "Ability", "rarity": "Epic", "starter_qty": 0, "gold_cost": 5, "shop_gems_p9": 45, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Use to increase your base attack by 1 for the remainder of this dungeon. Exhaust", "mb_off": 26, "mb_pk": 8, "mb_rate": 30.8, "sh_off": 166, "sh_aff": 73, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 8.1, "trashed": 8, "owned_runs": 8, "win_rate": 25.0, "avg_dung": 6.62, "avg_copies_winners": 0.0, "avg_copies_all": 0.0, "board_acq": 110, "board_disc": 358, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 99}, {"id": "Sharpen", "name": "Sharpen", "category": "Ability", "rarity": "Common", "starter_qty": 0, "gold_cost": 1, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Increase the base damage of all weapons on the board by 2. Exhaust", "mb_off": 54, "mb_pk": 31, "mb_rate": 57.4, "sh_off": 472, "sh_aff": 390, "sh_buy": 1, "sh_buy_rate_aff": 0.3, "overall_pick_rate": 7.2, "trashed": 23, "owned_runs": 31, "win_rate": 19.4, "avg_dung": 5.16, "avg_copies_winners": 0.02, "avg_copies_all": 0.02, "board_acq": 3, "board_disc": 62, "tier": "C", "sh_buy_rate_all": 0.2, "tot_offers": 444}, {"id": "IronSkin", "name": "Iron Skin", "category": "Ability", "rarity": "Rare", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "In battle, spend 3 health to gain 4 block for one round", "mb_off": 53, "mb_pk": 20, "mb_rate": 37.7, "sh_off": 323, "sh_aff": 240, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 6.8, "trashed": 0, "owned_runs": 16, "win_rate": 25.0, "avg_dung": 5.44, "avg_copies_winners": 0.1, "avg_copies_all": 0.05, "board_acq": 0, "board_disc": 84, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 293}, {"id": "ButchersCleaver", "name": "Butcher's Cleaver", "category": "Weapon", "rarity": "Common", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 20, "dmg": 2, "blk": 0, "heal": 0, "dur": 3, "desc": "Deals an additional 2 damage vs. damaged enemies", "mb_off": 55, "mb_pk": 30, "mb_rate": 54.5, "sh_off": 467, "sh_aff": 420, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 6.3, "trashed": 20, "owned_runs": 30, "win_rate": 20.0, "avg_dung": 5.43, "avg_copies_winners": 0.0, "avg_copies_all": 0.03, "board_acq": 7, "board_disc": 54, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 475}, {"id": "Taunt", "name": "Taunt", "category": "Ability", "rarity": "Common", "starter_qty": 0, "gold_cost": 1, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Shuffle non-enemy tiles into the deck and reduce their cost by 1. Defeat 3 enemies to recharge.", "mb_off": 135, "mb_pk": 32, "mb_rate": 23.7, "sh_off": 476, "sh_aff": 411, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 5.9, "trashed": 0, "owned_runs": 32, "win_rate": 25.0, "avg_dung": 6.0, "avg_copies_winners": 0.16, "avg_copies_all": 0.08, "board_acq": 0, "board_disc": 129, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 546}, {"id": "Charge", "name": "Charge", "category": "Ability", "rarity": "Common", "starter_qty": 0, "gold_cost": 0, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Deal your base damage (2) to target enemy in the bottom row and gain 1 gold. Exhaust", "mb_off": 77, "mb_pk": 28, "mb_rate": 36.4, "sh_off": 452, "sh_aff": 398, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 5.9, "trashed": 19, "owned_runs": 28, "win_rate": 21.4, "avg_dung": 6.18, "avg_copies_winners": 0.04, "avg_copies_all": 0.02, "board_acq": 16, "board_disc": 45, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 475}, {"id": "DualWield", "name": "Dual Wield", "category": "Ability", "rarity": "Rare", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Acquire target weapon of cost 2 or less and add an additional copy to your inventory. Exhaust", "mb_off": 41, "mb_pk": 19, "mb_rate": 46.3, "sh_off": 379, "sh_aff": 288, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 5.8, "trashed": 9, "owned_runs": 18, "win_rate": 22.2, "avg_dung": 5.83, "avg_copies_winners": 0.0, "avg_copies_all": 0.03, "board_acq": 0, "board_disc": 65, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 329}, {"id": "Salvage", "name": "Salvage", "category": "Ability", "rarity": "Rare", "starter_qty": 0, "gold_cost": 1, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Remove target item from dungeon and full restore durability to all items in inventory. Exhaust", "mb_off": 58, "mb_pk": 14, "mb_rate": 24.1, "sh_off": 269, "sh_aff": 197, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 5.5, "trashed": 9, "owned_runs": 14, "win_rate": 28.6, "avg_dung": 5.79, "avg_copies_winners": 0.04, "avg_copies_all": 0.01, "board_acq": 0, "board_disc": 49, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 255}, {"id": "WishingLamp", "name": "Wishing Lamp", "category": "Item", "rarity": "Rare", "starter_qty": 0, "gold_cost": 1, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 3, "desc": "Choose: Gain 1 coin, restore 3 heart, or restore 1 durability to a random item", "mb_off": 45, "mb_pk": 14, "mb_rate": 31.1, "sh_off": 286, "sh_aff": 209, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 5.5, "trashed": 9, "owned_runs": 14, "win_rate": 7.1, "avg_dung": 4.86, "avg_copies_winners": 0.02, "avg_copies_all": 0.01, "board_acq": 11, "board_disc": 16, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 254}, {"id": "MightySwing", "name": "Mighty Swing", "category": "Ability", "rarity": "Common", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Increase your attack by an amount equal to the damage of your equipped melee weapons. Recharges after 6 rounds of combat", "mb_off": 60, "mb_pk": 25, "mb_rate": 41.7, "sh_off": 448, "sh_aff": 402, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 5.4, "trashed": 0, "owned_runs": 25, "win_rate": 20.0, "avg_dung": 5.04, "avg_copies_winners": 0.1, "avg_copies_all": 0.06, "board_acq": 0, "board_disc": 98, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 462}, {"id": "SpikedClub", "name": "Spiked Club", "category": "Weapon", "rarity": "Rare", "starter_qty": 0, "gold_cost": 1, "shop_gems_p9": 30, "dmg": 4, "blk": 0, "heal": 0, "dur": 2, "desc": "After you attack with this weapon, take 1 piercing damage", "mb_off": 95, "mb_pk": 20, "mb_rate": 21.1, "sh_off": 400, "sh_aff": 292, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 5.2, "trashed": 17, "owned_runs": 20, "win_rate": 20.0, "avg_dung": 5.6, "avg_copies_winners": 0.0, "avg_copies_all": 0.01, "board_acq": 8, "board_disc": 20, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 387}, {"id": "Intimidate", "name": "Intimidate", "category": "Ability", "rarity": "Rare", "starter_qty": 0, "gold_cost": 4, "shop_gems_p9": 30, "dmg": 2, "blk": 0, "heal": 0, "dur": 0, "desc": "Increase your attack by 2. Only usable while you have more health than your opponent", "mb_off": 71, "mb_pk": 19, "mb_rate": 26.8, "sh_off": 388, "sh_aff": 299, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 5.1, "trashed": 0, "owned_runs": 19, "win_rate": 26.3, "avg_dung": 5.47, "avg_copies_winners": 0.1, "avg_copies_all": 0.05, "board_acq": 0, "board_disc": 76, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 370}, {"id": "Rage", "name": "Rage", "category": "Ability", "rarity": "Epic", "starter_qty": 0, "gold_cost": 4, "shop_gems_p9": 45, "dmg": 3, "blk": 0, "heal": 0, "dur": 0, "desc": "Increase your damage by 3. Take damage twice to recharge", "mb_off": 28, "mb_pk": 5, "mb_rate": 17.9, "sh_off": 186, "sh_aff": 74, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 4.9, "trashed": 0, "owned_runs": 5, "win_rate": 20.0, "avg_dung": 6.4, "avg_copies_winners": 0.02, "avg_copies_all": 0.01, "board_acq": 0, "board_disc": 22, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 102}, {"id": "Crowbar", "name": "Crowbar", "category": "Item", "rarity": "Common", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 3, "desc": "Remove all armor from target enemy. Add a 1 durability PlateArmor to your inventory", "mb_off": 68, "mb_pk": 23, "mb_rate": 33.8, "sh_off": 516, "sh_aff": 455, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 4.4, "trashed": 19, "owned_runs": 23, "win_rate": 26.1, "avg_dung": 5.48, "avg_copies_winners": 0.02, "avg_copies_all": 0.01, "board_acq": 1, "board_disc": 31, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 523}, {"id": "ArmorUp", "name": "Armor Up!", "category": "Ability", "rarity": "Rare", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Restore the durability of all armor in your inventory to full and increase the block value by 2. Exhaust", "mb_off": 42, "mb_pk": 15, "mb_rate": 35.7, "sh_off": 398, "sh_aff": 310, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 4.3, "trashed": 11, "owned_runs": 15, "win_rate": 20.0, "avg_dung": 6.33, "avg_copies_winners": 0.02, "avg_copies_all": 0.01, "board_acq": 12, "board_disc": 30, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 352}, {"id": "Parry", "name": "Deflect", "category": "Ability", "rarity": "Rare", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 30, "dmg": 0, "blk": 6, "heal": 0, "dur": 0, "desc": "Once per battle, when you attack with a weapon, also gain 6 block", "mb_off": 77, "mb_pk": 10, "mb_rate": 13.0, "sh_off": 384, "sh_aff": 295, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 2.7, "trashed": 0, "owned_runs": 10, "win_rate": 10.0, "avg_dung": 5.5, "avg_copies_winners": 0.02, "avg_copies_all": 0.03, "board_acq": 0, "board_disc": 36, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 372}, {"id": "LordsHelm", "name": "Lord's Helm", "category": "Armor", "rarity": "Rare", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 30, "dmg": 0, "blk": 5, "heal": 0, "dur": 0, "desc": "When you block with this item in combat, lose 1 gold. You must have at least 1 gold to equip this", "mb_off": 59, "mb_pk": 8, "mb_rate": 13.6, "sh_off": 356, "sh_aff": 260, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 2.5, "trashed": 0, "owned_runs": 8, "win_rate": 25.0, "avg_dung": 6.25, "avg_copies_winners": 0.04, "avg_copies_all": 0.02, "board_acq": 0, "board_disc": 41, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 319}, {"id": "Hamstring", "name": "Hamstring", "category": "Ability", "rarity": "Common", "starter_qty": 0, "gold_cost": 1, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Once per battle, activate this to cancel an enemy's non-attack action", "mb_off": 70, "mb_pk": 13, "mb_rate": 18.6, "sh_off": 530, "sh_aff": 458, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 2.5, "trashed": 0, "owned_runs": 13, "win_rate": 7.7, "avg_dung": 5.15, "avg_copies_winners": 0.02, "avg_copies_all": 0.03, "board_acq": 0, "board_disc": 69, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 528}, {"id": "PipeSword", "name": "Pipe Sword", "category": "Weapon", "rarity": "Common", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 20, "dmg": 3, "blk": 0, "heal": 0, "dur": 3, "desc": "Basic item - no additional effects", "mb_off": 104, "mb_pk": 11, "mb_rate": 10.6, "sh_off": 490, "sh_aff": 431, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 2.1, "trashed": 11, "owned_runs": 11, "win_rate": 36.4, "avg_dung": 6.0, "avg_copies_winners": 0.0, "avg_copies_all": 0.0, "board_acq": 6, "board_disc": 24, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 535}, {"id": "Execute", "name": "Execute", "category": "Ability", "rarity": "Common", "starter_qty": 0, "gold_cost": 1, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Destroy a target non-boss enemy that has been damaged. Exhaust", "mb_off": 56, "mb_pk": 7, "mb_rate": 12.5, "sh_off": 494, "sh_aff": 437, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 1.4, "trashed": 7, "owned_runs": 7, "win_rate": 42.9, "avg_dung": 6.71, "avg_copies_winners": 0.0, "avg_copies_all": 0.0, "board_acq": 1, "board_disc": 44, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 493}, {"id": "Longbow", "name": "Long Bow", "category": "Weapon", "rarity": "Common", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 2, "desc": "Ranged. Deal 4 piercing damage to target enemy in the top row", "mb_off": 103, "mb_pk": 8, "mb_rate": 7.8, "sh_off": 563, "sh_aff": 481, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 1.4, "trashed": 6, "owned_runs": 8, "win_rate": 25.0, "avg_dung": 5.38, "avg_copies_winners": 0.0, "avg_copies_all": 0.01, "board_acq": 3, "board_disc": 25, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 584}, {"id": "Retaliate", "name": "Retaliate", "category": "Ability", "rarity": "Rare", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 30, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Once per battle, increase the damage of your next attack by X. Increase X by 2 each round", "mb_off": 42, "mb_pk": 3, "mb_rate": 7.1, "sh_off": 249, "sh_aff": 186, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 1.3, "trashed": 0, "owned_runs": 3, "win_rate": 33.3, "avg_dung": 4.0, "avg_copies_winners": 0.02, "avg_copies_all": 0.01, "board_acq": 0, "board_disc": 27, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 228}, {"id": "BattleSong", "name": "Battle Song", "category": "Ability", "rarity": "Epic", "starter_qty": 0, "gold_cost": 2, "shop_gems_p9": 45, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Increase the damage of all visible melee weapons in the dungeon by 1. Acquire any 2 weapons to recharge this.", "mb_off": 33, "mb_pk": 1, "mb_rate": 3.0, "sh_off": 183, "sh_aff": 66, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 1.0, "trashed": 0, "owned_runs": 1, "win_rate": 0.0, "avg_dung": 4.0, "avg_copies_winners": 0.0, "avg_copies_all": 0.0, "board_acq": 0, "board_disc": 21, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 99}, {"id": "PotionOfRegeneration", "name": "Nuclear Elixir", "category": "Item", "rarity": "Epic", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 45, "dmg": 0, "blk": 0, "heal": 0, "dur": 2, "desc": "Gain regeneration", "mb_off": 37, "mb_pk": 1, "mb_rate": 2.7, "sh_off": 198, "sh_aff": 78, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 0.9, "trashed": 1, "owned_runs": 1, "win_rate": 0.0, "avg_dung": 2.0, "avg_copies_winners": 0.0, "avg_copies_all": 0.0, "board_acq": 5, "board_disc": 37, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 115}, {"id": "DefensiveStance", "name": "Defensive Stance", "category": "Ability", "rarity": "Epic", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 45, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Gain Block (2) at the start of each turn and reduce your base attack by 1 for the remainder of battle", "mb_off": 24, "mb_pk": 1, "mb_rate": 4.2, "sh_off": 241, "sh_aff": 109, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 0.8, "trashed": 0, "owned_runs": 1, "win_rate": 0.0, "avg_dung": 8.0, "avg_copies_winners": 0.0, "avg_copies_all": 0.0, "board_acq": 0, "board_disc": 17, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 133}, {"id": "BodySlam", "name": "Body Slam", "category": "Ability", "rarity": "Epic", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 45, "dmg": 0, "blk": 0, "heal": 0, "dur": 0, "desc": "Once per battle, deal damage to enemy equal to your block. Reduce the durability of equipped items by 1", "mb_off": 22, "mb_pk": 0, "mb_rate": 0.0, "sh_off": 206, "sh_aff": 94, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 0.0, "trashed": 0, "owned_runs": 0, "win_rate": 0.0, "avg_dung": 0.0, "avg_copies_winners": 0.0, "avg_copies_all": 0.0, "board_acq": 0, "board_disc": 9, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 116}, {"id": "GoldChest", "name": "Golden Chest", "category": "Item", "rarity": "Common", "starter_qty": 0, "gold_cost": 0, "shop_gems_p9": 20, "dmg": 0, "blk": 0, "heal": 0, "dur": 1, "desc": "When you acquire this, gain 3 gold", "mb_off": 75, "mb_pk": 0, "mb_rate": 0.0, "sh_off": 441, "sh_aff": 381, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 0.0, "trashed": 0, "owned_runs": 0, "win_rate": 0.0, "avg_dung": 0.0, "avg_copies_winners": 0.0, "avg_copies_all": 0.0, "board_acq": 2, "board_disc": 21, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 456}, {"id": "UnicornPotion", "name": "Potion of Transmogrification", "category": "Item", "rarity": "Epic", "starter_qty": 0, "gold_cost": 3, "shop_gems_p9": 45, "dmg": 0, "blk": 0, "heal": 0, "dur": 3, "desc": "Transform target item into a random item and reduce the cost of that item by 2", "mb_off": 6, "mb_pk": 0, "mb_rate": 0.0, "sh_off": 191, "sh_aff": 84, "sh_buy": 0, "sh_buy_rate_aff": 0.0, "overall_pick_rate": 0.0, "trashed": 0, "owned_runs": 0, "win_rate": 0.0, "avg_dung": 0.0, "avg_copies_winners": 0.0, "avg_copies_all": 0.0, "board_acq": 1, "board_disc": 18, "tier": "C", "sh_buy_rate_all": 0.0, "tot_offers": 90}, {"id": "ShortSword", "name": "Short Sword", "category": "Weapon", "rarity": "Special", "starter_qty": 3, "gold_cost": 2, "shop_gems_p9": 10, "dmg": 1, "blk": 0, "heal": 0, "dur": 3, "desc": "Basic item - no additional effects", "mb_off": 0, "mb_pk": 0, "mb_rate": null, "sh_off": 0, "sh_aff": 0, "sh_buy": 0, "sh_buy_rate_aff": null, "overall_pick_rate": null, "trashed": 298, "owned_runs": 400, "win_rate": 12.5, "avg_dung": 4.41, "avg_copies_winners": 2.42, "avg_copies_all": 2.25, "board_acq": 510, "board_disc": 1990, "tier": "Starter", "sh_buy_rate_all": null, "tot_offers": 0}, {"id": "ChainMail", "name": "Chainmail", "category": "Armor", "rarity": "Special", "starter_qty": 2, "gold_cost": 2, "shop_gems_p9": 10, "dmg": 0, "blk": 2, "heal": 0, "dur": 2, "desc": "Basic item - no additional effects", "mb_off": 0, "mb_pk": 0, "mb_rate": null, "sh_off": 0, "sh_aff": 0, "sh_buy": 0, "sh_buy_rate_aff": null, "overall_pick_rate": null, "trashed": 135, "owned_runs": 400, "win_rate": 12.5, "avg_dung": 4.41, "avg_copies_winners": 1.12, "avg_copies_all": 1.66, "board_acq": 2750, "board_disc": 282, "tier": "Starter", "sh_buy_rate_all": null, "tot_offers": 0}, {"id": "MinorHealth", "name": "Health Vial", "category": "Item", "rarity": "Special", "starter_qty": 1, "gold_cost": 0, "shop_gems_p9": 10, "dmg": 0, "blk": 0, "heal": 0, "dur": 2, "desc": "Restore 2 health", "mb_off": 0, "mb_pk": 0, "mb_rate": null, "sh_off": 0, "sh_aff": 0, "sh_buy": 0, "sh_buy_rate_aff": null, "overall_pick_rate": null, "trashed": 3, "owned_runs": 400, "win_rate": 12.5, "avg_dung": 4.41, "avg_copies_winners": 1.0, "avg_copies_all": 0.99, "board_acq": 1856, "board_disc": 42, "tier": "Starter", "sh_buy_rate_all": null, "tot_offers": 0}, {"id": "Slash", "name": "Slash", "category": "Ability", "rarity": "Common", "starter_qty": 2, "gold_cost": 1, "shop_gems_p9": 20, "dmg": 3, "blk": 0, "heal": 0, "dur": 0, "desc": "Increase the damage of your next attack by 3. Exhaust. (Requires weapon)", "mb_off": 0, "mb_pk": 0, "mb_rate": null, "sh_off": 0, "sh_aff": 0, "sh_buy": 0, "sh_buy_rate_aff": null, "overall_pick_rate": null, "trashed": 254, "owned_runs": 400, "win_rate": 12.5, "avg_dung": 4.41, "avg_copies_winners": 1.0, "avg_copies_all": 1.36, "board_acq": 4, "board_disc": 2486, "tier": "Starter", "sh_buy_rate_all": null, "tot_offers": 0}, {"id": "TreasureChest", "name": "Treasure Chest", "category": "Item", "rarity": "Special", "starter_qty": 1, "gold_cost": 0, "shop_gems_p9": 10, "dmg": 0, "blk": 0, "heal": 0, "dur": 1, "desc": "When you acquire this, gain 2 gold", "mb_off": 0, "mb_pk": 0, "mb_rate": null, "sh_off": 0, "sh_aff": 0, "sh_buy": 0, "sh_buy_rate_aff": null, "overall_pick_rate": null, "trashed": 1, "owned_runs": 400, "win_rate": 12.5, "avg_dung": 4.41, "avg_copies_winners": 1.0, "avg_copies_all": 1.0, "board_acq": 13, "board_disc": 1410, "tier": "Starter", "sh_buy_rate_all": null, "tot_offers": 0}, {"id": "BucketHelm", "name": "Bucket Helm", "category": "Armor", "rarity": "Common", "starter_qty": 1, "gold_cost": 1, "shop_gems_p9": 20, "dmg": 0, "blk": 1, "heal": 0, "dur": 3, "desc": "Basic item - no additional effects", "mb_off": 0, "mb_pk": 0, "mb_rate": null, "sh_off": 0, "sh_aff": 0, "sh_buy": 0, "sh_buy_rate_aff": null, "overall_pick_rate": null, "trashed": 12, "owned_runs": 400, "win_rate": 12.5, "avg_dung": 4.41, "avg_copies_winners": 0.86, "avg_copies_all": 0.97, "board_acq": 1112, "board_disc": 333, "tier": "Starter", "sh_buy_rate_all": null, "tot_offers": 0}], "perks": [{"id": "MartialArtist", "name": "Martial Artist", "desc": "Your base attack is increased by +1 (-1 while you have a weapon equipped)", "is_starter": false, "offered": 93, "picked": 93, "pick_rate": 100.0, "runs": 93, "win_rate": 32.3, "avg_dung": 6.58, "d2_clr": 93.4, "d5_clr": 79.5, "tier": "S"}, {"id": "Judicator", "name": "Judicator", "desc": "Per dungeon, once you've take 15 damage, your base attack is +1 for the remainder of the dungeon (0/15)", "is_starter": false, "offered": 79, "picked": 73, "pick_rate": 92.4, "runs": 73, "win_rate": 32.9, "avg_dung": 6.3, "d2_clr": 88.7, "d5_clr": 81.5, "tier": "S"}, {"id": "Miner", "name": "Miner", "desc": "Max health increased by 2. When you acquire this perk, gain 100 gems", "is_starter": false, "offered": 87, "picked": 80, "pick_rate": 92.0, "runs": 80, "win_rate": 25.0, "avg_dung": 6.11, "d2_clr": 91.2, "d5_clr": 68.3, "tier": "S"}, {"id": "Reaper", "name": "Reaper", "desc": "Your base attack icon is increased by 1 against damaged enemies", "is_starter": false, "offered": 86, "picked": 78, "pick_rate": 90.7, "runs": 78, "win_rate": 32.1, "avg_dung": 6.5, "d2_clr": 93.6, "d5_clr": 74.2, "tier": "S"}, {"id": "Vampire", "name": "Vampire", "desc": "Restore 2 health whenever you defeat an enemy. Discarding tiles no longer restores health", "is_starter": false, "offered": 103, "picked": 87, "pick_rate": 84.5, "runs": 87, "win_rate": 26.4, "avg_dung": 6.03, "d2_clr": 92.7, "d5_clr": 79.4, "tier": "S"}, {"id": "Radioactive", "name": "Radioactive", "desc": "Poison enemies when they spawn", "is_starter": false, "offered": 90, "picked": 74, "pick_rate": 82.2, "runs": 74, "win_rate": 21.6, "avg_dung": 6.14, "d2_clr": 93.2, "d5_clr": 67.2, "tier": "A"}, {"id": "Fencer", "name": "Fencer", "desc": "When you parry an attack, restore 2 heart", "is_starter": false, "offered": 87, "picked": 71, "pick_rate": 81.6, "runs": 71, "win_rate": 33.8, "avg_dung": 6.31, "d2_clr": 88.6, "d5_clr": 66.7, "tier": "S"}, {"id": "Sneaky", "name": "Sneaky", "desc": "Your first attack each battle deals +1 damage", "is_starter": false, "offered": 91, "picked": 67, "pick_rate": 73.6, "runs": 67, "win_rate": 29.9, "avg_dung": 6.22, "d2_clr": 90.9, "d5_clr": 71.7, "tier": "S"}, {"id": "Chill", "name": "Chill", "desc": "After you attack an enemy in battle, apply freeze", "is_starter": false, "offered": 104, "picked": 75, "pick_rate": 72.1, "runs": 75, "win_rate": 21.3, "avg_dung": 5.79, "d2_clr": 84.0, "d5_clr": 78.0, "tier": "A"}, {"id": "Bandit", "name": "Bandit", "desc": "Your attack icon is increased by 1 against solitary enemies but your deck size is decreased by 1", "is_starter": false, "offered": 93, "picked": 67, "pick_rate": 72.0, "runs": 67, "win_rate": 20.9, "avg_dung": 6.09, "d2_clr": 92.2, "d5_clr": 78.4, "tier": "A"}, {"id": "Ghostly", "name": "Ghostly", "desc": "While you have 2 or less health, you have stealth", "is_starter": false, "offered": 97, "picked": 69, "pick_rate": 71.1, "runs": 69, "win_rate": 18.8, "avg_dung": 5.94, "d2_clr": 92.8, "d5_clr": 71.2, "tier": "A"}, {"id": "Survivor", "name": "Survivor", "desc": "If your health is below 50% after combat, restore 2 health", "is_starter": false, "offered": 120, "picked": 84, "pick_rate": 70.0, "runs": 84, "win_rate": 23.8, "avg_dung": 6.12, "d2_clr": 89.0, "d5_clr": 78.5, "tier": "A"}, {"id": "Stout", "name": "Stout", "desc": "Increase max health by 6", "is_starter": false, "offered": 99, "picked": 56, "pick_rate": 56.6, "runs": 56, "win_rate": 25.0, "avg_dung": 5.82, "d2_clr": 85.2, "d5_clr": 76.3, "tier": "A"}, {"id": "Thorny", "name": "Thorny", "desc": "While you have at least 4 block, also gain Thorns (2)", "is_starter": false, "offered": 103, "picked": 58, "pick_rate": 56.3, "runs": 58, "win_rate": 27.6, "avg_dung": 5.95, "d2_clr": 87.3, "d5_clr": 76.2, "tier": "A"}, {"id": "Salamander", "name": "Salamander", "desc": "The first time you'd take fatal damage each dungeon, set your heart to 1 and gain regeneration", "is_starter": false, "offered": 94, "picked": 50, "pick_rate": 53.2, "runs": 50, "win_rate": 28.0, "avg_dung": 6.42, "d2_clr": 91.7, "d5_clr": 73.2, "tier": "A"}, {"id": "Crafty", "name": "Brawler", "desc": "Deal 1 additional damage to stunned enemies", "is_starter": false, "offered": 105, "picked": 52, "pick_rate": 49.5, "runs": 52, "win_rate": 21.2, "avg_dung": 5.69, "d2_clr": 84.6, "d5_clr": 63.2, "tier": "B"}, {"id": "Champion", "name": "Champion", "desc": "At the start of of each dungeon, shuffle 3 copies of Flex into the dungeon deck", "is_starter": false, "offered": 93, "picked": 45, "pick_rate": 48.4, "runs": 45, "win_rate": 15.6, "avg_dung": 5.78, "d2_clr": 95.5, "d5_clr": 65.6, "tier": "B"}, {"id": "Alchemist", "name": "Alchemist", "desc": "At the start of each dungeon, shuffle 3 random potions into the dungeon deck", "is_starter": false, "offered": 115, "picked": 48, "pick_rate": 41.7, "runs": 48, "win_rate": 18.8, "avg_dung": 5.44, "d2_clr": 81.2, "d5_clr": 59.4, "tier": "B"}, {"id": "Scrapper", "name": "Scrapper", "desc": "Your base attack is increased by 2 while attacking enemies with armor or block", "is_starter": false, "offered": 115, "picked": 46, "pick_rate": 40.0, "runs": 46, "win_rate": 28.3, "avg_dung": 5.46, "d2_clr": 80.5, "d5_clr": 73.3, "tier": "A"}, {"id": "Valiant", "name": "Valiant", "desc": "While there are 7 or more enemies on the board, gain +2 attack", "is_starter": false, "offered": 103, "picked": 37, "pick_rate": 35.9, "runs": 37, "win_rate": 24.3, "avg_dung": 6.05, "d2_clr": 94.3, "d5_clr": 62.1, "tier": "B"}, {"id": "Jester", "name": "Jester", "desc": "Whenever you discard a tile, randomize the cost of all visible tiles (0 to 5)", "is_starter": false, "offered": 118, "picked": 41, "pick_rate": 34.7, "runs": 41, "win_rate": 29.3, "avg_dung": 6.15, "d2_clr": 87.8, "d5_clr": 79.3, "tier": "A"}, {"id": "PackRat", "name": "Pack Rat", "desc": "Your base attack is increased by 1 while you have 4 tiles in your inventory", "is_starter": false, "offered": 108, "picked": 35, "pick_rate": 32.4, "runs": 35, "win_rate": 11.4, "avg_dung": 5.29, "d2_clr": 87.9, "d5_clr": 81.0, "tier": "B"}, {"id": "Adventurer", "name": "Adventurer", "desc": "Start each dungeon with a copy of ShortSword, ChainMail, and Matches", "is_starter": false, "offered": 118, "picked": 38, "pick_rate": 32.2, "runs": 38, "win_rate": 15.8, "avg_dung": 5.32, "d2_clr": 91.9, "d5_clr": 58.3, "tier": "B"}, {"id": "Acolyte", "name": "Acolyte", "desc": "Whenever you start a dungeon, shuffle 2 random abilities into the dungeon deck", "is_starter": false, "offered": 96, "picked": 29, "pick_rate": 30.2, "runs": 29, "win_rate": 17.2, "avg_dung": 5.72, "d2_clr": 96.4, "d5_clr": 75.0, "tier": "B"}, {"id": "Crusader", "name": "Crusader", "desc": "If you have full heart, increase your base attack icon by 1", "is_starter": false, "offered": 121, "picked": 36, "pick_rate": 29.8, "runs": 36, "win_rate": 22.2, "avg_dung": 5.11, "d2_clr": 84.4, "d5_clr": 61.9, "tier": "B"}, {"id": "Brewer", "name": "Brewer", "desc": "While in a dungeon, whenever you acquire a potion, add a second copy to your inventory", "is_starter": false, "offered": 124, "picked": 34, "pick_rate": 27.4, "runs": 34, "win_rate": 5.9, "avg_dung": 5.09, "d2_clr": 79.4, "d5_clr": 59.1, "tier": "Avoid"}, {"id": "Beggar", "name": "Beggar", "desc": "Your base attack is increased by 1 while you have 0 tiles in your inventory", "is_starter": false, "offered": 119, "picked": 27, "pick_rate": 22.7, "runs": 27, "win_rate": 3.7, "avg_dung": 5.19, "d2_clr": 81.5, "d5_clr": 66.7, "tier": "Avoid"}, {"id": "Rich", "name": "Rich", "desc": "Gain 2 gold at the start of each dungeon", "is_starter": false, "offered": 113, "picked": 23, "pick_rate": 20.4, "runs": 23, "win_rate": 4.3, "avg_dung": 5.04, "d2_clr": 87.0, "d5_clr": 46.7, "tier": "Avoid"}, {"id": "Hornet", "name": "Hornet", "desc": "After you attack with a weapon, inflict poison. Deal +1 damage vs poisoned enemies", "is_starter": false, "offered": 112, "picked": 21, "pick_rate": 18.8, "runs": 21, "win_rate": 23.8, "avg_dung": 6.24, "d2_clr": 90.5, "d5_clr": 87.5, "tier": "B"}, {"id": "Devoted", "name": "Devoted", "desc": "At the start of of each dungeon, shuffle 3 random blessings into the dungeon deck", "is_starter": false, "offered": 108, "picked": 20, "pick_rate": 18.5, "runs": 20, "win_rate": 10.0, "avg_dung": 4.7, "d2_clr": 82.4, "d5_clr": 63.6, "tier": "Avoid"}, {"id": "Berserker", "name": "Berserker", "desc": "Whenever you attack with two equipped weapons, add 3 to your total damage", "is_starter": false, "offered": 111, "picked": 16, "pick_rate": 14.4, "runs": 16, "win_rate": 25.0, "avg_dung": 6.19, "d2_clr": 100.0, "d5_clr": 64.3, "tier": "B"}, {"id": "BalancedPerk", "name": "Balanced", "desc": "The base cost of all your abilities is 2", "is_starter": false, "offered": 113, "picked": 16, "pick_rate": 14.2, "runs": 16, "win_rate": 12.5, "avg_dung": 4.0, "d2_clr": 60.0, "d5_clr": 66.7, "tier": "B"}, {"id": "Intelligent", "name": "Intelligent", "desc": "Increase your max deck size by 3", "is_starter": false, "offered": 108, "picked": 14, "pick_rate": 13.0, "runs": 14, "win_rate": 28.6, "avg_dung": 6.0, "d2_clr": 85.7, "d5_clr": 63.6, "tier": "B"}, {"id": "Peaceful", "name": "Peaceful", "desc": "When a weapon is depleted, restore 4 heart", "is_starter": false, "offered": 116, "picked": 14, "pick_rate": 12.1, "runs": 14, "win_rate": 7.1, "avg_dung": 5.14, "d2_clr": 85.7, "d5_clr": 55.6, "tier": "B"}, {"id": "Blessed", "name": "Blessed", "desc": "Whenever you acquire an ability, restore 1 health", "is_starter": false, "offered": 108, "picked": 8, "pick_rate": 7.4, "runs": 8, "win_rate": 0.0, "avg_dung": 3.88, "d2_clr": 85.7, "d5_clr": 25.0, "tier": "B"}, {"id": "Warmonger", "name": "Warmonger", "desc": "Your melee weapons deal an additional 1 damage", "is_starter": false, "offered": 112, "picked": 6, "pick_rate": 5.4, "runs": 6, "win_rate": 16.7, "avg_dung": 6.33, "d2_clr": 83.3, "d5_clr": 80.0, "tier": "B"}, {"id": "Tinker", "name": "Tinker", "desc": "For every 2 items you discard, restore 1 durability to a random item in your inventory (0/2)", "is_starter": false, "offered": 123, "picked": 6, "pick_rate": 4.9, "runs": 6, "win_rate": 16.7, "avg_dung": 5.5, "d2_clr": 80.0, "d5_clr": 100.0, "tier": "Avoid"}, {"id": "StreetRat", "name": "Street Rat", "desc": "Add 3 RoyalGuard to the dungeon deck. The first tile you acquire is free", "is_starter": false, "offered": 101, "picked": 4, "pick_rate": 4.0, "runs": 4, "win_rate": 25.0, "avg_dung": 4.75, "d2_clr": 66.7, "d5_clr": 100.0, "tier": "Avoid"}, {"id": "Forester", "name": "Forester", "desc": "When you replace a tile in your inventory, shuffle a copy of the tile into the deck and reduce its cost by 1 coin", "is_starter": false, "offered": 100, "picked": 3, "pick_rate": 3.0, "runs": 3, "win_rate": 0.0, "avg_dung": 6.0, "d2_clr": 100.0, "d5_clr": 33.3, "tier": "Avoid"}, {"id": "ScaredyCat", "name": "Scaredy Cat", "desc": "Whenever you flee from battle, gain 2 block", "is_starter": false, "offered": 103, "picked": 3, "pick_rate": 2.9, "runs": 3, "win_rate": 0.0, "avg_dung": 4.33, "d2_clr": 66.7, "d5_clr": 100.0, "tier": "Avoid"}, {"id": "Giantslayer", "name": "Giantslayer", "desc": "Your base attack is increased by 2 vs bosses", "is_starter": false, "offered": 117, "picked": 3, "pick_rate": 2.6, "runs": 3, "win_rate": 33.3, "avg_dung": 5.0, "d2_clr": 66.7, "d5_clr": 100.0, "tier": "Avoid"}, {"id": "Privileged", "name": "Privileged", "desc": "You start with 8 gold but your base attack icon is reduced by 1", "is_starter": false, "offered": 120, "picked": 2, "pick_rate": 1.7, "runs": 2, "win_rate": 50.0, "avg_dung": 6.0, "d2_clr": 100.0, "d5_clr": 100.0, "tier": "Avoid"}, {"id": "Savage", "name": "Savage", "desc": "When you defeat an enemy, add a copy of Frenzy to your inventory (if room)", "is_starter": false, "offered": 116, "picked": 2, "pick_rate": 1.7, "runs": 2, "win_rate": 0.0, "avg_dung": 2.0, "d2_clr": 0.0, "d5_clr": null, "tier": "Avoid"}, {"id": "GreedyPerk", "name": "Greedy", "desc": "Your base attack is increased by 1 if you have 4 or more gold, and decreased by 1 otherwise", "is_starter": false, "offered": 121, "picked": 1, "pick_rate": 0.8, "runs": 1, "win_rate": 0.0, "avg_dung": 1.0, "d2_clr": null, "d5_clr": null, "tier": "Avoid"}, {"id": "OneArmed", "name": "One-Armed", "desc": "You can only equip 1 item at a time, but items cost 1 less", "is_starter": false, "offered": 126, "picked": 1, "pick_rate": 0.8, "runs": 1, "win_rate": 0.0, "avg_dung": 5.0, "d2_clr": 100.0, "d5_clr": 0.0, "tier": "Avoid"}, {"id": "Cautious", "name": "Cautious", "desc": "You can no longer parry, but each equipped weapon adds 2 block", "is_starter": false, "offered": 134, "picked": 0, "pick_rate": 0.0, "runs": 0, "win_rate": 0.0, "avg_dung": 0.0, "d2_clr": null, "d5_clr": null, "tier": "Avoid"}, {"id": "Poet", "name": "Poet", "desc": "Whenever you acquire a 1-cost ability from the bottom row, gain an extra copy", "is_starter": false, "offered": 100, "picked": 0, "pick_rate": 0.0, "runs": 0, "win_rate": 0.0, "avg_dung": 0.0, "d2_clr": null, "d5_clr": null, "tier": "Avoid"}, {"id": "Scrappy", "name": "Scrappy", "desc": "Gain 2 additional health when discarding a tile. Max health reduced by 4", "is_starter": false, "offered": 116, "picked": 0, "pick_rate": 0.0, "runs": 0, "win_rate": 0.0, "avg_dung": 0.0, "d2_clr": null, "d5_clr": null, "tier": "Avoid"}, {"id": "Sturdy", "name": "Sturdy", "desc": "Restore 2 health whenever you acquire an item from the dungeon that grants block", "is_starter": true, "offered": 0, "picked": 0, "pick_rate": null, "runs": 400, "win_rate": 12.5, "avg_dung": 4.41, "d2_clr": 73.5, "d5_clr": 63.4, "tier": "Starter"}], "curses": [{"id": "CurseOfTongues", "name": "Curse of Tongues", "desc": "When you restore heart, reduce the amount by 1 while this tile is on the board. Pay 2 heart to remove it", "seen_runs": 232, "removed": 80, "rm_per_seen_run": 0.345, "board_acq": 869, "board_disc": 0}, {"id": "CurseOfRadiation", "name": "Curse of Radiation", "desc": "Curse. When tiles spawn, apply Poison (1) to yourself. Pay 2 health to remove", "seen_runs": 214, "removed": 47, "rm_per_seen_run": 0.22, "board_acq": 888, "board_disc": 0}, {"id": "CurseOfGreed", "name": "Curse of Greed", "desc": "Curse. Cost to acquire all tiles is increased by 1. Pay 2 health to remove", "seen_runs": 206, "removed": 27, "rm_per_seen_run": 0.131, "board_acq": 879, "board_disc": 0}, {"id": "CurseOfWeakness", "name": "Curse of Weakness", "desc": "Your base attack icon is decreased by 1 against adjacent enemies. When you defeat an adjacent enemy, remove this tile from the board", "seen_runs": 245, "removed": 28, "rm_per_seen_run": 0.114, "board_acq": 1150, "board_disc": 0}, {"id": "CurseOfSilence", "name": "Curse of Silence", "desc": "Curse. Can't use abilities while this is on the board. Pay 2 health to remove", "seen_runs": 229, "removed": 21, "rm_per_seen_run": 0.092, "board_acq": 858, "board_disc": 0}]};
+
+const TIER_NOTES = {
+  0: { title: "D0 · Starter Dungeon (0% Death)", desc: "Free warm-up floor. Maximize unused-item gem farming and avoid taking unnecessary chip damage. Start looking for Plate Armor, Spiked Shield, or Widow's Grasp in your first shop." },
+  1: { title: "D1 · First Curse Floor (12.2% Death)", desc: "P3 injects 2 curses. Watch Cultist Hideout (17.6% death — Cooltist hits for 4 dmg while taking 2 self-dmg) and Slithering Swamp (13.9% — Trickster Stealth + Quick Poison). Don't enter D2 with fewer than 6 armor cards." },
+  2: { title: "D2 · First Boss Cliff (26.5% Death)", desc: "P7 injects 2 MORE curses (4 total) right as you face Bramble (26.7%), Skeleton King (27.5%), or Gobloid King (25.2%). 31.2% of deaths here are tactical mistakes (mostly Bramble no-heal discards & throwing away Tranquilizers in Waggu)." },
+  3: { title: "D3 · Mid-Game Scaling (14.3% Death)", desc: "Post-D2 stabilization floor. Begin removing Curse of Tongues or Radiation if you have 30+ gems, and trim Short Swords / Slashes to tighten your Iron Wall draw cycle." },
+  4: { title: "D4 · Pre-D5 Prep Floor (13.6% Death)", desc: "Final tune-up before the brutal D5 boss wall. Aim for 10+ armor cards, 2+ heals, and 12+ banked gems entering D5." },
+  5: { title: "D5 · The Great Wall (36.6% Death)", desc: "Hardest conditional cliff in the game: Sanguine Grotto / Cardoso (62.5% death — MUST hold Toxic Blood!) and Glowtech Retreat / Itchitah (48.8% death). 40.6% of D5 deaths are rescued by 32-sim IS-MCTS with the same deck!" },
+  6: { title: "D6 · Late-Game Sprint (20.7% Death)", desc: "High-damage elites (Harpy, WindRunner, Viking, Biker). Keep HP buffered and save 30 gems for curse cleanup or premium armor copies." },
+  7: { title: "D7 · Penultimate Boss (21.9% Death)", desc: "Huge split by dungeon: Magma Vents / Dragon is 48.3% lethal (abuse 60/40/20 HP flyaway stuns!), whereas Sector Zero (11.4%) and Toxic Vault (9.4%) are very favorable once your Iron Wall is online." },
+  8: { title: "D8 · Nukropolis / Uberlich (33.3% Death)", desc: "Final boss! 67% conversion rate once you reach D8 (50 wins / 75 entries). Pay 3 HP to clear Megatons before they hit bottom row (5 dmg), never hold 4 Dooms, and block/parry 10-dmg Meteorfall." }
+};
+
+function rateColor(val, highIsBad = false) {
+  if (val == null) return "var(--ink-muted)";
+  if (highIsBad) {
+    if (val >= 35) return "var(--accent-crimson)";
+    if (val >= 20) return "var(--accent-ember)";
+    return "var(--accent-jade)";
+  }
+  if (val >= 70) return "var(--accent-gold)";
+  if (val >= 35) return "var(--accent-jade)";
+  if (val >= 15) return "var(--accent-steel)";
+  return "var(--ink-muted)";
+}
+
+function fmtPct(v) { return v == null ? "—" : v.toFixed(1) + "%"; }
+
+function renderRateBar(val, highIsBad = false) {
+  if (val == null) return '<span style="color:var(--ink-muted)">—</span>';
+  const col = rateColor(val, highIsBad);
+  const w = Math.max(2, Math.min(100, val));
+  return `<div class="rate-wrap"><span style="color:${col}">${val.toFixed(1)}%</span><div class="mini-track"><div class="mini-fill" style="width:${w}%;background:${col}"></div></div></div>`;
+}
+
+// 1. Render Gauntlet Strip
+let activeTier = 5;
+function renderGauntlet() {
+  const strip = document.getElementById("gauntletStrip");
+  strip.innerHTML = DATA.funnel.map(f => {
+    const col = rateColor(f.death_rate, true);
+    return `
+      <button class="g-node ${f.is_boss ? 'is-boss' : ''} ${f.tier === activeTier ? 'active' : ''}" data-tier="${f.tier}">
+        <div class="g-tier"><span>D${f.tier}</span>${f.is_boss ? '<span class="g-boss-dot">BOSS</span>' : ''}</div>
+        <div class="g-rate" style="color:${col}">${f.death_rate.toFixed(1)}%</div>
+        <div class="g-bar"><div class="g-bar-fill" style="width:${Math.min(100, f.death_rate * 2.2)}%;background:${col}"></div></div>
+        <div class="g-meta">${f.died}/${f.entered} died</div>
+      </button>
+    `;
+  }).join("");
+
+  strip.querySelectorAll(".g-node").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeTier = Number(btn.dataset.tier);
+      renderGauntlet();
+    });
+  });
+
+  const f = DATA.funnel[activeTier];
+  const note = TIER_NOTES[activeTier];
+  const econ = DATA.econ_by_tier["D" + activeTier];
+  const bossesHere = DATA.bosses.filter(b => b.tier === activeTier);
+  const pills = [
+    `<span class="stat-pill">Entered: <b>${f.entered}</b>/400</span>`,
+    `<span class="stat-pill">Died Here: <b style="color:${rateColor(f.death_rate, true)}">${f.died} (${f.death_rate}%)</b></span>`,
+  ];
+  if (econ) {
+    pills.push(`<span class="stat-pill">Avg Deck: <b>${econ.deck_size}</b> (${econ.armor} arm / ${econ.weapons} wpn)</span>`);
+    pills.push(`<span class="stat-pill">Avg Curses: <b>${econ.curses}</b></span>`);
+    pills.push(`<span class="stat-pill">Avg Gems: <b>${econ.gems}</b></span>`);
+  }
+  bossesHere.forEach(b => {
+    pills.push(`<span class="stat-pill">${b.name}: <b style="color:${rateColor(b.cond_death, true)}">${b.cond_death}%</b></span>`);
+  });
+
+  document.getElementById("gauntletDetail").innerHTML = `
+    <div>
+      <h4>${note.title}</h4>
+      <p>${note.desc}</p>
+    </div>
+    <div class="gd-stats">${pills.join("")}</div>
+  `;
+}
+
+// 2. Render Economy Checkpoints
+function renderEcon() {
+  const keys = ["D0", "D2", "D5", "D7", "D8"];
+  const labels = { D0: "Start", D2: "Boss 1", D5: "Boss 2", D7: "Boss 3", D8: "Final" };
+  document.getElementById("econGrid").innerHTML = keys.map(k => {
+    const e = DATA.econ_by_tier[k];
+    if (!e) return "";
+    return `
+      <div class="econ-col ${k !== 'D0' ? 'boss-col' : ''}">
+        <div class="econ-tier"><span>${k}</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted)">${labels[k]}</span></div>
+        <div class="econ-row"><span>Deck Size</span><b>${e.deck_size}</b></div>
+        <div class="econ-row"><span>Armor Cards</span><b style="color:var(--accent-steel)">${e.armor}</b></div>
+        <div class="econ-row"><span>Weapons</span><b>${e.weapons}</b></div>
+        <div class="econ-row"><span>Abilities</span><b>${e.abilities}</b></div>
+        <div class="econ-row"><span>Heal Tiles</span><b style="color:var(--accent-jade)">${e.heals}</b></div>
+        <div class="econ-row"><span>Curses</span><b style="color:var(--accent-crimson)">${e.curses}</b></div>
+        <div class="econ-row"><span>Shop Buys</span><b>${e.buys}</b></div>
+        <div class="econ-row"><span>Rerolls</span><b>${e.rerolls}</b></div>
+        <div class="econ-row"><span>Curse Removals</span><b style="color:var(--accent-gold)">${e.curse_rm}</b></div>
+      </div>
+    `;
+  }).join("");
+}
+
+// 3. Render Boss Matchups
+let bossTierFilter = "all";
+function renderBosses() {
+  const list = bossTierFilter === "all" ? DATA.bosses : DATA.bosses.filter(b => String(b.tier) === bossTierFilter);
+  document.getElementById("bossGrid").innerHTML = list.map(b => {
+    const cls = b.cond_death >= 40 ? "danger" : (b.cond_death >= 22 ? "warn" : "ok");
+    const badgeCls = b.cond_death >= 40 ? "badge-red" : (b.cond_death >= 22 ? "badge-amber" : "badge-green");
+    return `
+      <article class="boss-card ${cls}">
+        <div class="boss-top">
+          <div>
+            <h3 class="boss-name">${b.name}</h3>
+            <div class="boss-sub">D${b.tier} · ${b.dungeon_name} · P9 HP: ${b.p9_hp} · Enc Deaths: ${b.deaths}/${b.enc} (${b.die_per_enc}%) · MCTS Rescue: ${b.mcts_rescue}</div>
+          </div>
+          <span class="boss-death-badge ${badgeCls}">${b.cond_death}% Dungeon Death</span>
+        </div>
+        <div class="boss-atks">${b.attacks.map(a => `<span class="atk-chip">${a}</span>`).join("")}</div>
+        <p class="boss-rule"><strong>Special:</strong> ${b.gimmick}</p>
+        <p class="boss-counter"><strong>Counter-Play:</strong> ${b.counter}</p>
+      </article>
+    `;
+  }).join("");
+}
+document.getElementById("bossTabs").addEventListener("click", e => {
+  const btn = e.target.closest(".pill-btn");
+  if (!btn) return;
+  document.querySelectorAll("#bossTabs .pill-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  bossTierFilter = btn.dataset.tier;
+  renderBosses();
+});
+
+// 4. Render Killer Monsters
+function renderMonsters() {
+  document.getElementById("monsterBody").innerHTML = DATA.reg_killers.map(m => `
+    <tr>
+      <td><div class="item-name">${m.name}</div><div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted)">${m.attacks.slice(0,2).join(" · ")}</div></td>
+      <td class="num">${m.p9_hp}</td>
+      <td class="num">${m.armor}</td>
+      <td class="num" style="color:var(--accent-crimson);font-weight:600">${m.deaths}</td>
+      <td class="num">${m.die_per_enc.toFixed(1)}%</td>
+      <td class="num">${m.avg_hp_lost.toFixed(2)}</td>
+      <td class="num">${m.flees_per_enc.toFixed(2)}</td>
+      <td class="item-desc">${m.special || "Pure stat check — respect high burst damage."}</td>
+    </tr>
+  `).join("");
+}
+
+// 5. Render Sortable & Filterable Cards Table
+let cardFilter = "all";
+let cardSearch = "";
+let cardSort = { key: "overall_pick_rate", dir: -1 };
+
+function renderCards() {
+  const q = cardSearch.trim().toLowerCase();
+  let rows = DATA.cards.filter(c => {
+    if (cardFilter === "S" && c.tier !== "S") return false;
+    else if (cardFilter === "Starter" && c.starter_qty <= 0) return false;
+    else if (!["all", "S", "Starter"].includes(cardFilter) && c.category !== cardFilter) return false;
+    if (q && !(c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.category.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const tierOrd = { S: 5, A: 4, B: 3, Starter: 2, C: 1 };
+  rows.sort((a, b) => {
+    let av = a[cardSort.key], bv = b[cardSort.key];
+    if (cardSort.key === "tier") { av = tierOrd[av] || 0; bv = tierOrd[bv] || 0; }
+    if (av == null) av = -999;
+    if (bv == null) bv = -999;
+    if (typeof av === "string") return av.localeCompare(bv) * cardSort.dir;
+    return (av - bv) * cardSort.dir;
+  });
+
+  document.getElementById("cardBody").innerHTML = rows.map(c => {
+    const statsBits = [];
+    if (c.blk) statsBits.push(`+${c.blk} blk`);
+    if (c.dmg) statsBits.push(`${c.dmg} dmg`);
+    if (c.heal) statsBits.push(`+${c.heal} HP`);
+    if (c.dur) statsBits.push(`${c.dur} dur`);
+    if (c.gold_cost > 0) statsBits.push(`${c.gold_cost}g`);
+    if (c.shop_gems_p9 > 0) statsBits.push(`${c.shop_gems_p9} gems`);
+    return `
+      <tr>
+        <td><span class="tier-tag tier-${c.tier}">${c.tier}</span></td>
+        <td>
+          <div class="item-name">${c.name}${c.starter_qty ? ` <span style="font-family:var(--font-mono);font-size:10px;color:var(--accent-ember)">(×${c.starter_qty} start)</span>` : ''}</div>
+          <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-muted)">${c.rarity} · ${statsBits.join(" · ")}</div>
+        </td>
+        <td><span style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-secondary)">${c.category}</span></td>
+        <td class="num bar-cell">${renderRateBar(c.overall_pick_rate)}</td>
+        <td class="num">${fmtPct(c.mb_rate)}<div style="font-size:10px;color:var(--ink-muted)">${c.mb_pk}/${c.mb_off}</div></td>
+        <td class="num">${fmtPct(c.sh_buy_rate_aff)}<div style="font-size:10px;color:var(--ink-muted)">${c.sh_buy}/${c.sh_aff}</div></td>
+        <td class="num" style="color:${c.win_rate >= 22 ? 'var(--accent-jade)' : 'var(--ink-secondary)'}">${c.owned_runs >= 10 ? c.win_rate.toFixed(1) + '%' : '—'}</td>
+        <td class="num" style="font-weight:600;color:${c.avg_copies_winners >= 1.0 ? 'var(--accent-gold)' : 'var(--ink-secondary)'}">${c.avg_copies_winners.toFixed(2)}</td>
+        <td class="num" style="color:${c.trashed >= 30 ? 'var(--accent-crimson)' : 'var(--ink-muted)'}">${c.trashed}</td>
+        <td class="item-desc">${c.desc || "—"}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+document.getElementById("cardFilters").addEventListener("click", e => {
+  const btn = e.target.closest(".pill-btn");
+  if (!btn) return;
+  document.querySelectorAll("#cardFilters .pill-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  cardFilter = btn.dataset.cat;
+  renderCards();
+});
+document.getElementById("cardSearch").addEventListener("input", e => { cardSearch = e.target.value; renderCards(); });
+document.querySelectorAll("#cardTable thead th[data-sort]").forEach(th => {
+  th.addEventListener("click", () => {
+    const k = th.dataset.sort;
+    if (cardSort.key === k) cardSort.dir *= -1;
+    else { cardSort.key = k; cardSort.dir = (k === "name" || k === "category") ? 1 : -1; }
+    document.querySelectorAll("#cardTable thead th").forEach(x => { x.classList.remove("sorted"); x.textContent = x.textContent.replace(/ [▲▼]$/, ""); });
+    th.classList.add("sorted");
+    th.textContent += cardSort.dir === -1 ? " ▼" : " ▲";
+    renderCards();
+  });
+});
+
+// 6. Render Sortable & Filterable Perks Table
+let perkFilter = "all";
+let perkSearch = "";
+let perkSort = { key: "pick_rate", dir: -1 };
+
+function renderPerks() {
+  const q = perkSearch.trim().toLowerCase();
+  let rows = DATA.perks.filter(p => {
+    if (perkFilter !== "all" && p.tier !== perkFilter) return false;
+    if (q && !(p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const tierOrd = { S: 5, A: 4, B: 3, Starter: 2, Rare: 1, Avoid: 0 };
+  rows.sort((a, b) => {
+    let av = a[perkSort.key], bv = b[perkSort.key];
+    if (perkSort.key === "tier") { av = tierOrd[av] ?? 0; bv = tierOrd[bv] ?? 0; }
+    if (av == null) av = -999;
+    if (bv == null) bv = -999;
+    if (typeof av === "string") return av.localeCompare(bv) * perkSort.dir;
+    return (av - bv) * perkSort.dir;
+  });
+
+  document.getElementById("perkBody").innerHTML = rows.map(p => `
+    <tr>
+      <td><span class="tier-tag tier-${p.tier}">${p.tier}</span></td>
+      <td class="item-name">${p.name}</td>
+      <td class="num bar-cell">${renderRateBar(p.pick_rate)}</td>
+      <td class="num" style="color:var(--ink-muted)">${p.is_starter ? 'Starter' : `${p.picked}/${p.offered}`}</td>
+      <td class="num" style="font-weight:600;color:${p.win_rate >= 26 && p.runs >= 20 ? 'var(--accent-jade)' : (p.win_rate <= 10 && p.runs >= 15 ? 'var(--accent-crimson)' : 'var(--ink-primary)')}">${p.runs >= 10 ? p.win_rate.toFixed(1) + '%' : '—'}</td>
+      <td class="num">${p.runs >= 10 ? p.avg_dung.toFixed(2) : '—'}</td>
+      <td class="num">${p.d2_clr != null && p.runs >= 15 ? p.d2_clr.toFixed(1) + '%' : '—'}</td>
+      <td class="num">${p.d5_clr != null && p.runs >= 15 ? p.d5_clr.toFixed(1) + '%' : '—'}</td>
+      <td class="item-desc">${p.desc}</td>
+    </tr>
+  `).join("");
+}
+
+document.getElementById("perkFilters").addEventListener("click", e => {
+  const btn = e.target.closest(".pill-btn");
+  if (!btn) return;
+  document.querySelectorAll("#perkFilters .pill-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  perkFilter = btn.dataset.tier;
+  renderPerks();
+});
+document.getElementById("perkSearch").addEventListener("input", e => { perkSearch = e.target.value; renderPerks(); });
+document.querySelectorAll("#perkTable thead th[data-sort]").forEach(th => {
+  th.addEventListener("click", () => {
+    const k = th.dataset.sort;
+    if (perkSort.key === k) perkSort.dir *= -1;
+    else { perkSort.key = k; perkSort.dir = (k === "name") ? 1 : -1; }
+    document.querySelectorAll("#perkTable thead th").forEach(x => { x.classList.remove("sorted"); x.textContent = x.textContent.replace(/ [▲▼]$/, ""); });
+    th.classList.add("sorted");
+    th.textContent += perkSort.dir === -1 ? " ▼" : " ▲";
+    renderPerks();
+  });
+});
+
+// 7. Render Curses & Trashing
+function renderCursesAndTrashes() {
+  document.getElementById("curseList").innerHTML = DATA.curses.map((c, i) => `
+    <div class="curse-item">
+      <div style="display:flex;gap:12px">
+        <div class="rank-num">#${i + 1}</div>
+        <div>
+          <div class="item-name">${c.name}</div>
+          <div class="item-desc" style="max-width:none">${c.desc}</div>
+        </div>
+      </div>
+      <div class="num">
+        <div style="color:var(--accent-gold);font-weight:600">${c.removed} removed</div>
+        <div style="font-size:11px;color:var(--ink-muted)">${(c.rm_per_seen_run * 100).toFixed(0)}% / seen run</div>
+      </div>
+    </div>
+  `).join("");
+
+  const topTrashed = [...DATA.cards].sort((a, b) => b.trashed - a.trashed).slice(0, 8);
+  document.getElementById("trashList").innerHTML = topTrashed.map((c, i) => `
+    <div class="curse-item">
+      <div style="display:flex;gap:12px">
+        <div class="rank-num" style="color:var(--ink-muted)">${i + 1}</div>
+        <div>
+          <div class="item-name">${c.name} <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted)">[${c.category}]</span></div>
+          <div class="item-desc" style="max-width:none">Winner final copies: <b>${c.avg_copies_winners.toFixed(2)}</b>${c.starter_qty ? ` · Starts with ×${c.starter_qty}` : ''}</div>
+        </div>
+      </div>
+      <div class="num">
+        <div style="color:var(--accent-crimson);font-weight:600">${c.trashed} trashed</div>
+        <div style="font-size:11px;color:var(--ink-muted)">across 400 runs</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+// Active rail link spy
+const sections = document.querySelectorAll("main section[id]");
+const navLinks = document.querySelectorAll(".rail-nav a");
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
+    }
+  });
+}, { rootMargin: "-20% 0px -65% 0px" });
+sections.forEach(s => obs.observe(s));
+
+renderGauntlet();
+renderEcon();
+renderBosses();
+renderMonsters();
+renderCards();
+renderPerks();
+renderCursesAndTrashes();
+</script>
+</body>
+</html>

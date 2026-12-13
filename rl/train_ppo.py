@@ -70,7 +70,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--save-dir",
         type=str,
-        default="/Users/elenayang/workspace/game_agent/checkpoints/bruno_l5_p9",
+        default="checkpoints/bruno_l5_p9",
     )
     parser.add_argument("--resume", type=str, default="")
     parser.add_argument("--init-from", type=str, default="")

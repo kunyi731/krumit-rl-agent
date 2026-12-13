@@ -10,6 +10,7 @@ backups/
 downloads/
 decompiled/
 *.pt
+!models/*.pt
 *.pkl
 
 # C# build outputs

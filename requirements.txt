@@ -1,0 +1,4 @@
+# Core RL & Simulator dependencies
+torch>=2.2
+numpy>=1.26
+requests>=2.31
