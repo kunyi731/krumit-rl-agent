@@ -96,6 +96,32 @@ python -m rl.play_live --ckpt models/bruno_l5_p9_v10.pt --prestige 6 --mcts-sims
 
 ---
 
+## Roadmap: Next Training Iterations (`v11+`)
+
+A 400-seed unseen Prestige 9 autopsy of `v10` (`seeds 70000..70399`) + counterfactual **32-sim IS-MCTS rescue tests** (`31.2%` of D2 deaths and `40.6%` of D5 deaths rescued using the exact same deck) identified clear, high-leverage upgrades for `v11`:
+
+### 1. Boss & Monster Special-Handling Features (`rl/env.py` + Zero-Init Warm-Start)
+Expand input projections via zero-initialized columns so `v11` starts at 100% behavioral parity with `models/bruno_l5_p9_v10.pt` while gaining direct visibility into the biggest remaining boss blind spots:
+- **`Cardoso` / `SanguineGrotto` (`62.5%` death rate; `60%` clear with `ToxicBlood` vs `0/18` without):** Flag *acquirable* board tiles in the same row as `ToxicBlood` (since `ToxicBlood` itself is unclickable) + add a belt-protection flag preventing `replace_belt` from dumping `ToxicBlood` while `Cardoso` is alive.
+- **`Bramble` / `BramblesArena` (`26.7%` death rate; `50%` rescued by MCTS):** Add an explicit `discard_heals == 0` feature to eliminate useless no-heal discards (`285` wasted discards across 116 runs).
+- **`Waggu` / `GobloidKing` (`25.2%` death rate):** Add a board/belt Sleep-stun value flag for `Tranquilizer` (`v10` discarded `81%` of copies while boosted `GobloidKnucklehead` caused `22` deaths).
+- **`Itchitah` / `GlowtechRetreat` (`48.8%` death rate):** Encode `PerfectStorm`'s adjacent `2`-piercing splash damage on acquirable board tiles (currently only the `2` self-damage is encoded).
+- **`Dragon` / `MagmaVents` (`48.3%` death rate vs `~10%` in other D7 dungeons):** Encode distance to Dragon's `60 / 40 / 20` HP flyaway-stun thresholds and whether an attack triggers flyaway to cancel `Dragonbreath` (`5` piercing dmg).
+
+### 2. Failure-Targeted Boss-FDR & MCTS Rescue Distillation (`ExIt`)
+- Oversample the deadliest cliffs in Boss-FDR & Expert Iteration (`SanguineGrotto`, `GlowtechRetreat`, `MagmaVents`, `BramblesArena`, `Boneyard`, `Waggu`, plus D1 `CultistHideout` / `Cooltist` & `Trickster` which cause `84%` of D1 deaths).
+- Distill 32-sim IS-MCTS rescues directly into the policy using `v10`'s proven sharp visit targets (`--exit-temp 0.2 --exit-updates 1`) to avoid entropy blowup.
+
+### 3. Pre-Boss Economy, Perk Selection & Fatal-Turn Discipline
+- Increase macro credit-assignment weight (`--macro-coef 0.10 → 0.14`) to curb excessive pre-D2 shop rerolls (`2.9` rerolls / `5.2` armor on D2 deaths vs `1.7` rerolls / `6.2` armor on winners) and eliminate low-win-rate perk traps (`Beggar` `3.7%`, `Rich` `4.3%`, `Brewer` `5.9%`).
+- Add targeted belt-toggle supervision on lethal-turn states (`17.1%` of D5 deaths had an immediate life-saving `toggle_belt` / `confirm_belt` action on the exact fatal turn).
+
+### 4. Longer-Term Milestones
+- **Live-Game Prestige 6 → 9 Climb:** Run `rl/play_live.py` with `v10`/`v11` + 32-sim IS-MCTS (with live `nextTile` visibility via `KrumitBridge`) to beat Prestige 6–9 in the real Unity client.
+- **Multi-Hero Expansion:** Extend simulator rules, catalog vocabularies, and RL training beyond Bruno (`warrior`) to additional Krumit's Tale heroes.
+
+---
+
 ## License & Disclaimer
 
 Game assets and names belong to Slothwerks (*Meteorfall: Krumit's Tale*). This repository contains simulator logic, RL training code, and bridge tooling for research and personal gameplay automation.
