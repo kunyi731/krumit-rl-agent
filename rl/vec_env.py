@@ -210,6 +210,7 @@ class _LocalEnvGroup:
     def __init__(
         self,
         num_envs: int,
+        hero_class: str = "warrior",
         hero_level: int = 5,
         prestige_level: int = 9,
         max_steps: int = 2000,
@@ -229,6 +230,7 @@ class _LocalEnvGroup:
         self.rng = np.random.default_rng(base_seed)
         self.envs = [
             KrumitRLEnv(
+                hero_class=hero_class,
                 hero_level=hero_level,
                 prestige_level=prestige_level,
                 max_steps=max_steps,
@@ -391,6 +393,7 @@ class _LocalEnvGroup:
 def _worker_loop(
     conn: Any,
     num_envs: int,
+    hero_class: str,
     hero_level: int,
     prestige_level: int,
     max_steps: int,
@@ -417,6 +420,7 @@ def _worker_loop(
             pass
         group = _LocalEnvGroup(
             num_envs=num_envs,
+            hero_class=hero_class,
             hero_level=hero_level,
             prestige_level=prestige_level,
             max_steps=max_steps,
@@ -472,6 +476,7 @@ class SyncKrumitVecEnv:
     def __init__(
         self,
         num_envs: int = 4,
+        hero_class: str = "warrior",
         hero_level: int = 5,
         prestige_level: int = 9,
         max_steps: int = 2000,
@@ -489,6 +494,7 @@ class SyncKrumitVecEnv:
         self.num_envs = num_envs
         self._group = _LocalEnvGroup(
             num_envs=num_envs,
+            hero_class=hero_class,
             hero_level=hero_level,
             prestige_level=prestige_level,
             max_steps=max_steps,
@@ -541,6 +547,7 @@ class SubprocKrumitVecEnv:
         self,
         num_workers: int = 6,
         envs_per_worker: int = 4,
+        hero_class: str = "warrior",
         hero_level: int = 5,
         prestige_level: int = 9,
         max_steps: int = 2000,
@@ -595,6 +602,7 @@ class SubprocKrumitVecEnv:
                 args=(
                     child_conn,
                     count,
+                    hero_class,
                     hero_level,
                     prestige_level,
                     max_steps,

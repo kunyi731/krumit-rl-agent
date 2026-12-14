@@ -18,15 +18,16 @@ SEED0 = 50000
 
 
 def _run_one(args):
-    ckpt, seed, sims, max_steps = args
+    ckpt, seed, sims, max_steps, hero, hero_level, prestige = args
     import torch
     torch.set_num_threads(1)
     from rl.env import KrumitRLEnv
     from rl.ismcts import ISMCTSPlayer, load_model
 
-    model, _ = load_model(ckpt)
+    model, ckpt_meta = load_model(ckpt)
+    eff_hero = hero or (ckpt_meta.get("args") or {}).get("hero", "warrior")
     player = ISMCTSPlayer(model, num_sims=sims, seed=seed)
-    env = KrumitRLEnv(hero_level=5, prestige_level=9, max_steps=max_steps)
+    env = KrumitRLEnv(hero_class=eff_hero, hero_level=hero_level, prestige_level=prestige, max_steps=max_steps)
     obs = env.reset(seed=seed)
     info = env._build_info()
     steps = 0
@@ -67,8 +68,8 @@ def _summarize(rows):
     }
 
 
-def run_pool(ckpt, seeds, sims, workers, max_steps):
-    jobs = [(ckpt, s, sims, max_steps) for s in seeds]
+def run_pool(ckpt, seeds, sims, workers, max_steps, hero=None, hero_level=5, prestige=9):
+    jobs = [(ckpt, s, sims, max_steps, hero, hero_level, prestige) for s in seeds]
     ctx = mp.get_context("spawn")
     with ctx.Pool(workers) as pool:
         return list(pool.imap(_run_one, jobs))
@@ -77,6 +78,9 @@ def run_pool(ckpt, seeds, sims, workers, max_steps):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", default="checkpoints/bruno_l5_p9/best.pt")
+    ap.add_argument("--hero", default=None, choices=["warrior", "mage"], help="Override hero class (auto-detected from ckpt if omitted)")
+    ap.add_argument("--hero-level", type=int, default=5)
+    ap.add_argument("--prestige", type=int, default=9)
     ap.add_argument("--greedy-seeds", type=int, default=100)
     ap.add_argument("--search-seeds", type=int, default=30)
     ap.add_argument("--sims", type=int, default=64)
@@ -85,15 +89,15 @@ def main() -> None:
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     out = Path(a.out or Path(a.ckpt).parent / "eval_results.json")
-    res = {"ckpt": a.ckpt, "sims": a.sims}
+    res = {"ckpt": a.ckpt, "sims": a.sims, "hero": a.hero, "prestige": a.prestige}
     t0 = time.time()
-    g = run_pool(a.ckpt, range(SEED0, SEED0 + a.greedy_seeds), 0, a.workers, a.max_steps)
+    g = run_pool(a.ckpt, range(SEED0, SEED0 + a.greedy_seeds), 0, a.workers, a.max_steps, a.hero, a.hero_level, a.prestige)
     res["greedy"] = _summarize(g)
     res["greedy_rows"] = g
     print("GREEDY", json.dumps(res["greedy"]), f"({time.time()-t0:.0f}s)")
     if a.search_seeds > 0:
         t1 = time.time()
-        s = run_pool(a.ckpt, range(SEED0, SEED0 + a.search_seeds), a.sims, a.workers, a.max_steps)
+        s = run_pool(a.ckpt, range(SEED0, SEED0 + a.search_seeds), a.sims, a.workers, a.max_steps, a.hero, a.hero_level, a.prestige)
         res["search"] = _summarize(s)
         res["search_rows"] = s
         gsub = _summarize([r for r in g if r["seed"] < SEED0 + a.search_seeds])

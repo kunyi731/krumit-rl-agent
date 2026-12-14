@@ -70,6 +70,7 @@ class KrumitSimulator:
         self._guid_counter: int = 0
         self._in_attack_execution: bool = False
         self._pending_replace_board_slot: Optional[int] = None
+        self._pending_replace_tile: Optional[Tile] = None
         self._pending_shop_buy_index: Optional[int] = None
         self._pending_draft_source_slot: Optional[int] = None
         self._after_treasure_open_reward_hub: bool = False
@@ -93,6 +94,7 @@ class KrumitSimulator:
         sim._guid_counter = self._guid_counter
         sim._in_attack_execution = self._in_attack_execution
         sim._pending_replace_board_slot = self._pending_replace_board_slot
+        sim._pending_replace_tile = self._pending_replace_tile.clone() if self._pending_replace_tile is not None else None
         sim._pending_shop_buy_index = self._pending_shop_buy_index
         sim._pending_draft_source_slot = self._pending_draft_source_slot
         sim._after_treasure_open_reward_hub = self._after_treasure_open_reward_hub
@@ -112,6 +114,7 @@ class KrumitSimulator:
             "_guid_counter": self._guid_counter,
             "_in_attack_execution": self._in_attack_execution,
             "_pending_replace_board_slot": self._pending_replace_board_slot,
+            "_pending_replace_tile": self._pending_replace_tile.clone() if self._pending_replace_tile is not None else None,
             "_pending_shop_buy_index": self._pending_shop_buy_index,
             "_pending_draft_source_slot": self._pending_draft_source_slot,
             "_after_treasure_open_reward_hub": self._after_treasure_open_reward_hub,
@@ -134,6 +137,8 @@ class KrumitSimulator:
         sim._guid_counter = int(snap["_guid_counter"])
         sim._in_attack_execution = bool(snap["_in_attack_execution"])
         sim._pending_replace_board_slot = snap["_pending_replace_board_slot"]
+        prt = snap.get("_pending_replace_tile")
+        sim._pending_replace_tile = prt.clone() if prt is not None else None
         sim._pending_shop_buy_index = snap["_pending_shop_buy_index"]
         sim._pending_draft_source_slot = snap["_pending_draft_source_slot"]
         sim._after_treasure_open_reward_hub = bool(snap["_after_treasure_open_reward_hub"])
@@ -635,6 +640,7 @@ class KrumitSimulator:
 
         # NotifyAddedToBoard + OnAddedToDungeon
         self._on_tile_added_to_dungeon(tile)
+        self._trap_check_after_movement(exclude_tile=tile, spawned_only=True)
         self._sync_pack_bonus()
         self._sync_board_defended_and_specials()
         return pos
@@ -642,6 +648,17 @@ class KrumitSimulator:
     def _on_tile_added_to_dungeon(self, tile: Tile) -> None:
         assert self.dungeon is not None and self.meta is not None
         d = self.dungeon
+        if "MysticEyepatch" in tile.effect_ids:
+            for col_t in d.board.tiles_in_column(tile):
+                if col_t.is_ability:
+                    col_t.cost_reduction += 2
+        # SpawnTilesToRecharge belt listeners (GustOfWind, IceArmor)
+        for bt in d.belt.non_null_tiles():
+            if bt.recharge_mode == "tiles" and bt.recharge_max > 0 and not bt.can_use:
+                bt.recharge_progress += 1
+                if bt.recharge_progress >= bt.recharge_max:
+                    bt.can_use = True
+                    bt.recharge_progress = 0
         if tile.is_monster:
             if "ClericSpecial" in tile.special_ids:
                 cands = [t for t in d.board.tiles_in_column(tile) if t is not tile and t.is_monster]
@@ -681,6 +698,7 @@ class KrumitSimulator:
     def _settle_gravity(self) -> List[Tile]:
         assert self.dungeon is not None
         d = self.dungeon
+        self._trap_snapshot_pre_gravity()
         moved: List[Tile] = []
         for pass_num in range(2):
             for idx in range(5, -1, -1):
@@ -696,6 +714,7 @@ class KrumitSimulator:
                         if self.dungeon is None or self.phase in ("RunOverDefeat", "RunOverVictory", "DungeonCompleteBanner"):
                             return moved
         # OnPostGravity
+        self._trap_check_after_movement()
         self._sync_board_defended_and_specials()
         for t in moved:
             if self.dungeon is None or self.phase in ("RunOverDefeat", "RunOverVictory", "DungeonCompleteBanner"):
@@ -764,6 +783,120 @@ class KrumitSimulator:
             self._spawn_next_in_col(idx % 3)
         finally:
             self._active_put_back_tiles.discard(tid_key)
+
+    def _trap_snapshot_pre_gravity(self) -> None:
+        d = self.dungeon
+        if d is None:
+            return
+        for bt in d.board.non_null_tiles():
+            if bt.is_trap:
+                bt.trap_pre_gravity_guids = [
+                    m.guid for m in d.board.tiles_in_row(bt) if m is not bt and m.is_monster
+                ]
+
+    def _trap_check_after_movement(
+        self, exclude_tile: Optional[Tile] = None, spawned_only: bool = False
+    ) -> None:
+        d = self.dungeon
+        if d is None:
+            return
+        for bt in list(d.board.non_null_tiles()):
+            if not bt.is_trap or not bt.is_armed or bt is exclude_tile:
+                continue
+            if bt.trap_pre_gravity_guids is None:
+                if spawned_only:
+                    continue
+                bt.trap_pre_gravity_guids = []
+            row_monsters = [m for m in d.board.tiles_in_row(bt) if m is not bt and m.is_monster]
+            if any(m.guid not in bt.trap_pre_gravity_guids for m in row_monsters):
+                bt.is_armed = False
+                bt.is_acquireable = True
+                bt.hide_gold_cost = False
+                bt.durability.set(0)
+                if "FrostTrap" in bt.effect_ids:
+                    for m in row_monsters:
+                        apply_buff_to_unit(self, m, create_buff("Frozen", 0))
+            bt.is_armed = bt.durability.current > 0
+            bt.is_acquireable = not bt.is_armed
+            bt.hide_gold_cost = bt.is_armed
+
+    def _apply_direct_damage(
+        self,
+        target: Tile,
+        base_dmg: int,
+        is_piercing: bool = True,
+        damage_type: str = "Physical",
+        bypass_modify: bool = False,
+    ) -> None:
+        """Exact port of DirectDamage.Apply vs raw DealDamageTask.Execute."""
+        if not target.is_monster:
+            return
+        dmg = base_dmg
+        had_marked = False
+        if not bypass_modify and "Marked" in target.buffs:
+            dmg += 1
+            had_marked = True
+        self._deal_damage_to_monster(
+            target, None, dmg, is_piercing=is_piercing, damage_type=damage_type, process_death=True
+        )
+        if had_marked and target.hp.current > 0 and "Marked" in target.buffs:
+            remove_buff_from_unit(self, target, "Marked")
+
+    def _push_up_tile(self, tile: Tile) -> bool:
+        """Exact port of PushUp.Apply(tile)."""
+        d = self.dungeon
+        if d is None:
+            return False
+        if tile.is_monster and tile.hp.current <= 0:
+            return False
+        if tile in d.queued_tiles_to_add:
+            return False
+        pos = d.board.index_of(tile)
+        if pos == -1:
+            return False
+        y = pos // 3
+        if y == 0:
+            self._put_board_tile_back_into_deck(tile)
+            return True
+        self._trap_snapshot_pre_gravity()
+        above_pos = pos - 3
+        tile2 = d.board.tiles[above_pos]
+        d.board.tiles[pos] = tile2
+        d.board.tiles[above_pos] = tile
+        self._trap_check_after_movement()
+        self._settle_gravity()
+        return True
+
+    def _teleport_board(self) -> None:
+        """Exact port of Teleport.StartApply() — flees without attack, appends 0..8 to deck (NO shuffle!), redraws."""
+        assert self.dungeon is not None
+        d = self.dungeon
+        if d.battle is not None:
+            m = d.board.tiles[d.battle.monster_slot]
+            d.battle.is_fleeing = True
+            for perk in d.hero.perks:
+                if perk.id == "ScaredyCat":
+                    apply_buff_to_unit(self, d.hero, create_buff("ScaredyCat"))
+            for t in list(d.belt.active_tiles()):
+                if t.is_ability and get_tile_block_added(t, self) > 0:
+                    self._exhaust_tile(t)
+            self._end_battle(m)
+            d.board.selected_slot = None
+        for i in range(9):
+            bt = d.board.tiles[i]
+            if bt is not None:
+                bt.bottom_row_triggered = False
+                bt.storm_processed_bottom = False
+                d.dungeon_deck.append(bt)
+                d.board.tiles[i] = None
+        for i in range(9):
+            if not d.dungeon_deck or self.dungeon is None or self.phase in ("RunOverDefeat", "RunOverVictory", "DungeonCompleteBanner"):
+                break
+            nxt = d.dungeon_deck.pop(0)
+            self._spawn_tile_on_board(nxt, i % 3, respect_gravity=True)
+        if self.dungeon is not None and self.phase not in ("RunOverDefeat", "RunOverVictory", "DungeonCompleteBanner"):
+            self._sync_board_defended_and_specials()
+            self.phase = "ActiveDungeonBoard"
 
     def _spawn_next_in_col(self, col_or_idx: int) -> None:
         d = self.dungeon
@@ -1267,10 +1400,20 @@ class KrumitSimulator:
 
         # QueueEssentialAfterBattleActions runs even if monster or hero died (as long as dungeon isn't completed!)
         if not self._is_dungeon_completed(excluding=m if (m.hp.current <= 0 and d.hero.hp.current > 0) else None):
+            # IceArmor OnBeforeExhaust: freeze Battle.Monster before exhausting selected abilities
+            for t in list(selected_belt_tiles):
+                if "IceArmor" in t.effect_ids and m is not None and m.hp.current > 0:
+                    apply_buff_to_unit(self, m, create_buff("Frozen", 0))
             # Auto-exhaust non-targeted, non-confirmation, non-passive, replaceable Abilities
             for t in list(selected_belt_tiles):
                 if t.is_ability and not t.requires_target and not t.requires_confirmation and t.health_cost_confirmation == 0 and not t.is_passive and t.is_replaceable:
                     self._exhaust_tile(t)
+            # Snapshot ChillStaff procs BEFORE weapon exhaust (in Unity RemoveTileInBeltTask is queued asynchronously)
+            chill_staff_procs = (
+                sum(1 for t in selected_belt_tiles if "ChillStaff" in t.effect_ids)
+                if (d.hero.hp.current > 0 and m.hp.current <= 0)
+                else 0
+            )
             # Auto-exhaust Attack weapons
             for t in list(selected_belt_tiles):
                 if t.is_melee_weapon:
@@ -1278,6 +1421,15 @@ class KrumitSimulator:
             # OnAfterAttackPhase on belt tiles
             for t in list(d.belt.non_null_tiles()):
                 self._tile_after_attack_phase(t)
+            # ChillStaff adds fresh Icebolt into belt on kill
+            for _ in range(chill_staff_procs):
+                ib = self._make_tile("Icebolt")
+                slot = d.belt.find_first_empty_slot()
+                if slot != -1:
+                    d.belt.tiles[slot] = ib
+                    self._on_tile_acquired_in_belt(ib)
+                else:
+                    self._pending_replace_tile = ib
             # Hero & Monster buffs AfterBattleRound
             self._unit_after_battle_round(d.hero)
             if m.hp.current > 0:
@@ -1322,6 +1474,8 @@ class KrumitSimulator:
         if m.hp.current <= 0:
             if not m.is_finished:
                 self._handle_monster_death(m)
+            if self.dungeon is not None and self._pending_replace_tile is not None and self.phase == "ActiveDungeonBoard":
+                self.phase = "ReplaceBeltTile"
             return
 
     def _hero_attack_sequence(self, monster: Tile) -> None:
@@ -1354,10 +1508,10 @@ class KrumitSimulator:
             elif perk.id == "Sneaky":
                 perk.sneaky_used = True
 
-        # Smashgud AfterAttacking Stunned(0)
+        # Smashgud & Shatter AfterAttacking Stunned(0)
         if monster.hp.current > 0:
             for t in d.belt.active_tiles():
-                if "Smashgud" in t.effect_ids:
+                if "Smashgud" in t.effect_ids or "Shatter" in t.effect_ids:
                     apply_buff_to_unit(self, monster, create_buff("Stunned", 0))
 
         # Hero OnAfterAttack (StealthBuff removed)
@@ -1518,7 +1672,12 @@ class KrumitSimulator:
 
     def _tile_after_attack_phase(self, tile: Tile) -> None:
         assert self.dungeon is not None
-        if tile.recharge_max > 0 and not tile.can_use and "Taunt" not in tile.effect_ids:
+        if (
+            tile.recharge_max > 0
+            and not tile.can_use
+            and tile.recharge_mode in ("", "rounds")
+            and "Taunt" not in tile.effect_ids
+        ):
             tile.recharge_progress += 1
             if tile.recharge_progress >= tile.recharge_max:
                 tile.can_use = True
@@ -1547,6 +1706,9 @@ class KrumitSimulator:
         if "RageAbility" in tile.effect_ids:
             tile.can_use = False
             tile.recharge_progress = 0
+            d.belt.select_tile(tile, False)
+        if "Warmblooded" in tile.effect_ids:
+            tile.can_use = False
             d.belt.select_tile(tile, False)
         if tile.recharge_max > 0 and "Taunt" not in tile.effect_ids:
             tile.can_use = False
@@ -1748,6 +1910,17 @@ class KrumitSimulator:
         if "DraftCard" in tile.effect_ids:
             if tile.draft_ids is not None:
                 self.meta.draft_items = [self._make_tile(tid) for tid in tile.draft_ids]
+            elif tile.draft_filter == "AbilitiesCostLt3":
+                ids = self.catalog.card_pools.random_cards_for_hero(
+                    self.meta.hero_class,
+                    3,
+                    hero_level=self.hero_level,
+                    filter_fn=lambda t: t.is_ability and t.cost < 3 and not t.is_trap,
+                    min_rarity=0,
+                    rng=self.meta.rng,
+                    tile_factory=self._make_tile,
+                )
+                self.meta.draft_items = [self._make_tile(tid) for tid in ids]
             else:
                 ids = self.catalog.card_pools.random_cards_for_hero(
                     self.meta.hero_class,
@@ -1759,6 +1932,52 @@ class KrumitSimulator:
                 )
                 self.meta.draft_items = [self._make_tile(tid) for tid in ids]
             self.phase = "CardDraft"
+        if "AncientTome" in tile.effect_ids:
+            acq_set = set(d.acquired_ability_ids)
+            ids = self.catalog.card_pools.random_cards_for_hero(
+                self.meta.hero_class,
+                3,
+                hero_level=self.hero_level,
+                filter_fn=lambda t: t.is_ability and t.id in acq_set and not t.is_trap,
+                min_rarity=-1,
+                rng=self.meta.rng,
+                tile_factory=self._make_tile,
+            )
+            if ids:
+                self.meta.draft_items = [self._make_tile(tid) for tid in ids]
+                self.phase = "CardDraft"
+        if "LightningStorm" in tile.effect_ids:
+            for bm in list(d.board.all_monsters()):
+                if self.dungeon is None or self.phase in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner"):
+                    return
+                self._apply_direct_damage(bm, 4, is_piercing=True, damage_type="Electric")
+        if "Blizzard" in tile.effect_ids:
+            for bm in list(d.board.all_monsters()):
+                if self.dungeon is None or self.phase in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner"):
+                    return
+                if "Frozen" in bm.buffs:
+                    self._apply_direct_damage(bm, 4, is_piercing=True, damage_type="Ice")
+                if self.dungeon is None or self.phase in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner"):
+                    return
+                apply_buff_to_unit(self, bm, create_buff("Frozen", 0))
+        if "ElementalDestruction" in tile.effect_ids:
+            for bm in list(d.board.all_monsters()):
+                apply_buff_to_unit(self, bm, create_buff("Burn", 2))
+                apply_buff_to_unit(self, bm, create_buff("Frozen", 0))
+        if "Blastwave" in tile.effect_ids:
+            for bm in list(d.board.bottom_row()):
+                if bm is None or not bm.is_monster:
+                    continue
+                if self.dungeon is None or self.phase in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner"):
+                    return
+                self._apply_direct_damage(bm, 5, is_piercing=True, damage_type="Fire")
+                if self.dungeon is None or self.phase in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner"):
+                    return
+                if bm.hp.current > 0 and bm in d.board.tiles:
+                    apply_buff_to_unit(self, bm, create_buff("Burn", 4))
+                    self._put_board_tile_back_into_deck(bm)
+        if "Teleport" in tile.effect_ids or "JeweledSlippers" in tile.effect_ids:
+            self._teleport_board()
         if tile.apply_once_per_battle:
             tile.used_this_battle = True
             if d.battle is not None:
@@ -1829,6 +2048,125 @@ class KrumitSimulator:
             apply_buff_to_unit(self, target, create_buff("Poison", 2))
         elif "Matches" in source.effect_ids:
             apply_buff_to_unit(self, target, create_buff("Burn", 0))
+        # ---- Greybeard (Mage) Targeted Effects ----
+        elif "Scorch" in source.effect_ids:
+            self._apply_direct_damage(target, 3, is_piercing=True, damage_type="Fire")
+            if self.dungeon is not None:
+                apply_buff_to_unit(self, target, create_buff("Burn", 0))
+        elif "Icebolt" in source.effect_ids:
+            self._apply_direct_damage(target, 3, is_piercing=True, damage_type="Ice")
+            if self.dungeon is not None:
+                apply_buff_to_unit(self, target, create_buff("Frozen", 0))
+        elif "Fireball" in source.effect_ids:
+            self._apply_direct_damage(target, 6, is_piercing=True, damage_type="Fire")
+        elif "Char" in source.effect_ids:
+            apply_buff_to_unit(self, target, create_buff("Burn", 2))
+        elif "Snowball" in source.effect_ids:
+            apply_buff_to_unit(self, target, create_buff("Frozen", 0))
+        elif "GustOfWind" in source.effect_ids:
+            col_tiles = d.board.tiles_in_column(target)
+            if col_tiles:
+                top_t = col_tiles[0]
+                p_top = d.board.index_of(top_t)
+                p_tgt = d.board.index_of(target)
+                if p_top != -1 and p_tgt != -1 and p_top != p_tgt:
+                    d.board.tiles[p_top] = target
+                    d.board.tiles[p_tgt] = top_t
+            self._settle_gravity()
+        elif "Zap" in source.effect_ids:
+            zap_dmg = 2 + sum(1 for c in d.dungeon_deck if c.id == "Zap")
+            self._apply_direct_damage(target, zap_dmg, is_piercing=True, damage_type="Electric")
+        elif "Pyroclasm" in source.effect_ids:
+            self._apply_direct_damage(target, 15, is_piercing=True, damage_type="Fire")
+        elif "Incinerate" in source.effect_ids:
+            inc_dmg = 4 + (6 if "Burn" in target.buffs else 0)
+            self._apply_direct_damage(target, inc_dmg, is_piercing=True, damage_type="Fire")
+        elif "SurgingFlame" in source.effect_ids:
+            apply_buff_to_unit(self, target, create_buff("Burn", 3))
+            for rt in d.board.tiles_in_row(target):
+                if rt is not target and rt.is_monster:
+                    apply_buff_to_unit(self, rt, create_buff("Burn", 1))
+        elif "Disintegrate" in source.effect_ids:
+            dmg = source.disintegrate_damage
+            source.disintegrate_damage += 1
+            self._apply_direct_damage(target, dmg, is_piercing=True, damage_type="Fire", bypass_modify=True)
+        elif "SpellbenderBracers" in source.effect_ids:
+            if (not target.is_boss) and ("Burn" in target.buffs) and ("Frozen" in target.buffs):
+                self._apply_direct_damage(target, 99, is_piercing=True, damage_type="None", bypass_modify=True)
+            else:
+                apply_buff_to_unit(self, target, create_buff("Burn", 0))
+                apply_buff_to_unit(self, target, create_buff("Frozen", 0))
+        elif "ArchmagisAmulet" in source.effect_ids:
+            self._acquire_board_tile(target, ignore_cost=True)
+        elif "FrostbiteCharm" in source.effect_ids:
+            pos = d.board.index_of(target)
+            if pos != -1:
+                skel = self._make_tile("Skeleton")
+                target.buffs.clear()
+                d.board.tiles[pos] = skel
+                sync_monster_current_attack(self, skel)
+                if d.battle is not None and d.battle.monster_slot == pos:
+                    d.board.selected_slot = pos
+                self._sync_board_defended_and_specials()
+        elif "LightningStrike" in source.effect_ids:
+            pos = d.board.index_of(target)
+            t_list = [a for a in d.board.adjacent_tiles(pos) if a is not None and a.is_monster] if pos != -1 else []
+            t_list.append(target)
+            per_dmg = 12 // max(1, len(t_list))
+            for bm in t_list:
+                if self.dungeon is None or self.phase in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner"):
+                    return
+                self._apply_direct_damage(bm, per_dmg, is_piercing=True, damage_type="Electric")
+        elif "LeechMana" in source.effect_ids:
+            pos = d.board.index_of(target)
+            if pos != -1:
+                for adj in d.board.adjacent_tiles(pos):
+                    if adj is not None and adj.is_ability:
+                        adj.cost_reduction += 2
+            self._apply_direct_damage(target, 2, is_piercing=True, damage_type="Shadow", bypass_modify=True)
+        elif "ExplosiveRunes" in source.effect_ids:
+            pos = d.board.index_of(target)
+            if pos != -1:
+                dmg = get_adjusted_gold_cost(target, self) + 2
+                adj_monsters = [a for a in d.board.adjacent_tiles(pos) if a is not None and a.is_monster]
+                for bm in adj_monsters:
+                    if self.dungeon is None or self.phase in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner"):
+                        return
+                    self._apply_direct_damage(bm, dmg, is_piercing=True, damage_type="Fire", bypass_modify=True)
+                if self.dungeon is not None and self.phase not in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner"):
+                    cur_pos = d.board.index_of(target)
+                    if cur_pos != -1:
+                        self._remove_tile_from_board_and_spawn(cur_pos)
+        elif "WitchesBroom" in source.effect_ids:
+            for _ in range(2):
+                if self.dungeon is None or self.phase in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner"):
+                    return
+                copy_t = target.clone(self._next_guid())
+                copy_t.is_spawned = False
+                copy_t.can_use = True
+                copy_t.recharge_progress = 0
+                d.dungeon_deck.append(copy_t)
+                self._shuffle_deck(keep_first_card=True)
+                for emp in d.board.empty_indices():
+                    if not d.dungeon_deck:
+                        break
+                    self._spawn_tile_on_board(d.dungeon_deck.pop(0), emp % 3, respect_gravity=True)
+        elif "RubyRing" in source.effect_ids:
+            self._apply_direct_damage(target, 4, is_piercing=True, damage_type="Fire", bypass_modify=True)
+            if self.dungeon is not None and target.hp.current <= 0:
+                d.hero.attack.update_bonus_max(1)
+                d.hero.attack.set_to_max()
+
+        # Magician perk: targeting a monster out of combat pushes it up (runs AFTER spell effects)
+        if (
+            self.dungeon is not None
+            and d.battle is None
+            and target.is_monster
+            and target.hp.current > 0
+            and d.hero.has_perk("Magician")
+            and self.phase not in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner")
+        ):
+            self._push_up_tile(target)
 
     # =========================================================================
     # Board Selection, Acquire, Discard, Replace Belt
@@ -1846,7 +2184,11 @@ class KrumitSimulator:
             d.battle = BattleState(slot)
             sync_monster_current_attack(self, tile)
             tile.block = 0
-            # Monster OnBattleBegin: Flying deselects melee weapons; Cardoso checks ToxicBlood; Sneaky & Chill reset
+            # Monster OnBattleBegin: CantUseInBattle; Flying deselects melee weapons; Cardoso checks ToxicBlood; Sneaky & Chill reset
+            for s in list(d.belt.selected_slots):
+                bt = d.belt.tiles[s]
+                if bt is not None and bt.cant_use_in_battle:
+                    d.belt.select_slot(s, False)
             if "Flying" in tile.special_ids or tile.cant_equip_other_type == "Attack":
                 for s in list(d.belt.selected_slots):
                     bt = d.belt.tiles[s]
@@ -1891,15 +2233,43 @@ class KrumitSimulator:
     def _acquire_board_tile(self, tile: Tile, ignore_cost: bool = False) -> None:
         assert self.dungeon is not None and self.meta is not None
         d = self.dungeon
+        pos = d.board.index_of(tile)
+
+        # Trap arming: pay gold, replace in-place with armed trap, skip belt & OnOtherTileAcquired
+        if tile.is_trap:
+            if tile.is_armed or not tile.is_acquireable or pos == -1:
+                return
+            if d.board.selected_slot == pos:
+                d.board.selected_slot = None
+            cost = 0 if ignore_cost else tile.cost
+            if cost > 0:
+                d.gold = max(0, d.gold - cost)
+            armed = self._make_tile(tile.id)
+            armed.is_armed = True
+            armed.is_acquireable = False
+            armed.hide_gold_cost = True
+            armed.durability.set(1)
+            d.board.tiles[pos] = armed
+            self._on_tile_added_to_dungeon(armed)
+            self._settle_gravity()
+            self.meta.tiles_acquired += 1
+            self._spawn_next_in_col(pos % 3)
+            if self.dungeon is not None and self.phase not in ("RunOverDefeat", "RunOverVictory", "DungeonCompleteBanner"):
+                self.phase = "ActiveDungeonBoard"
+            return
+
         if not tile.skip_inventory and d.belt.find_first_empty_slot() == -1:
-            self._pending_replace_board_slot = d.board.index_of(tile)
+            self._pending_replace_board_slot = pos
             self.phase = "ReplaceBeltTile"
             return
 
-        pos = d.board.index_of(tile)
         if d.board.selected_slot == pos:
             d.board.selected_slot = None
         cost = 0 if ignore_cost else get_adjusted_gold_cost(tile, self)
+
+        # GatheringStormCard checks IfDeckNotEmpty BEFORE removal & replacement spawn
+        gs_cycle = ("GatheringStormCard" in tile.effect_ids)
+        gs_deck_not_empty = len(d.dungeon_deck) > 0 if gs_cycle else False
 
         row_toxic_bloods: List[Tile] = []
         if (
@@ -1933,8 +2303,31 @@ class KrumitSimulator:
         self._settle_gravity()
         if self.dungeon is None or self.phase in ("RunOverDefeat", "RunOverVictory", "DungeonCompleteBanner"):
             return
+        # MageHat / LuckyAce queue SpawnNextTileTask(-1) BEFORE AddTileToBeltFromBoardTask's SpawnNextTileTask(pos)
+        if ("MageHat" in tile.effect_ids or "LuckyAce" in tile.effect_ids) and self.dungeon is not None:
+            for emp in list(d.board.empty_indices()):
+                if not d.dungeon_deck or self._is_dungeon_completed():
+                    break
+                self._spawn_tile_on_board(d.dungeon_deck.pop(0), emp % 3, respect_gravity=True)
         if pos != -1:
             self._spawn_next_in_col(pos % 3)
+        # GatheringStorm delayed deck conjures: Zap (t=0.2s) then Cycle GatheringStorm (t=0.5s if deck was non-empty)
+        if gs_cycle and self.dungeon is not None and not self._is_dungeon_completed():
+            zap_t = self._make_tile("Zap")
+            d.dungeon_deck.append(zap_t)
+            self._shuffle_deck(keep_first_card=True)
+            for emp in d.board.empty_indices():
+                if not d.dungeon_deck:
+                    break
+                self._spawn_tile_on_board(d.dungeon_deck.pop(0), emp % 3, respect_gravity=True)
+            if gs_deck_not_empty and self.dungeon is not None and not self._is_dungeon_completed():
+                gs_t = self._make_tile("GatheringStorm")
+                d.dungeon_deck.append(gs_t)
+                self._shuffle_deck(keep_first_card=True)
+                for emp in d.board.empty_indices():
+                    if not d.dungeon_deck:
+                        break
+                    self._spawn_tile_on_board(d.dungeon_deck.pop(0), emp % 3, respect_gravity=True)
         if self.dungeon is not None and self.phase not in ("RunOverDefeat", "RunOverVictory", "DungeonCompleteBanner"):
             self.phase = "ActiveDungeonBoard"
             for tb in row_toxic_bloods:
@@ -1953,33 +2346,91 @@ class KrumitSimulator:
             if doom_cnt == 4:
                 self._deal_damage_to_hero(None, 99, is_piercing=True, damage_type="Shadow")
 
-    def _acquire_instant_tile(self, tile: Tile) -> None:
+    def _acquire_instant_tile(self, tile: Tile, trigger_other: bool = True) -> None:
+        assert self.dungeon is not None and self.meta is not None
+        d = self.dungeon
         if "Sharpen" in tile.effect_ids:
-            for wt in self.dungeon.board.all_weapons():
+            for wt in d.board.all_weapons():
                 wt.bonus_attack += 2
         elif "Flex" in tile.effect_ids:
-            self.dungeon.hero.attack.update_bonus_max(1)
-            self.dungeon.hero.attack.set_to_max()
+            d.hero.attack.update_bonus_max(1)
+            d.hero.attack.set_to_max()
         elif "Boast" in tile.effect_ids:
-            self.dungeon.hero.hp.update_bonus_max(tile.boast_amount)
-            self.dungeon.hero.hp.update(tile.boast_amount)
+            d.hero.hp.update_bonus_max(tile.boast_amount)
+            d.hero.hp.update(tile.boast_amount)
         elif "WishHealth" in tile.effect_ids:
             self._heal_hero(3)
         elif "WishGold" in tile.effect_ids:
             self._add_gold(1)
         elif "WishStrength" in tile.effect_ids:
             cands = [
-                t for t in self.dungeon.belt.non_null_tiles()
+                t for t in d.belt.non_null_tiles()
                 if t.is_item and t.id != "WishingLamp" and t.durability.current <= 3 and not t.durability.is_max
             ]
             if cands:
                 idx = self.meta.rng.next_max(len(cands))
                 cands[idx].durability.update(1)
-        self._common_on_tile_acquired(tile, is_instant=True)
+        elif "Meditate" in tile.effect_ids:
+            for bt in d.board.tiles:
+                if bt is not None and bt.is_ability and not bt.is_curse and not bt.is_blessing:
+                    bt.cost_reduction += 1
+        elif "LuckyAce" in tile.effect_ids:
+            for bt in list(d.belt.non_null_tiles()):
+                if bt.is_ability and bt is not tile and bt.is_replaceable:
+                    copy_t = bt.clone(self._next_guid())
+                    copy_t.is_spawned = False
+                    copy_t.can_use = True
+                    copy_t.recharge_progress = 0
+                    d.dungeon_deck.append(copy_t)
+                    self._shuffle_deck(keep_first_card=True)
+        elif "BottledLightning" in tile.effect_ids:
+            empty_cnt = sum(1 for s in d.belt.tiles if s is None)
+            for _ in range(empty_cnt):
+                zt = self._make_tile("Zap")
+                zt.is_spawned = True
+                slot = d.belt.find_first_empty_slot()
+                if slot != -1:
+                    d.belt.tiles[slot] = zt
+                    self._on_tile_acquired_in_belt(zt)
+        elif "Jumpstart" in tile.effect_ids:
+            empty_cnt = sum(1 for s in d.belt.tiles if s is None)
+            if empty_cnt > 0:
+                ids = self.catalog.card_pools.random_cards_for_hero(
+                    self.meta.hero_class,
+                    empty_cnt,
+                    hero_level=self.hero_level,
+                    filter_fn=lambda t: t.is_ability and t.cost <= 1 and not t.skip_inventory,
+                    min_rarity=0,
+                    rng=self.meta.rng,
+                    tile_factory=self._make_tile,
+                )
+                for cid in ids:
+                    if self._is_dungeon_completed():
+                        break
+                    st = self._make_tile(cid)
+                    st.is_spawned = True
+                    slot = d.belt.find_first_empty_slot()
+                    if slot != -1:
+                        d.belt.tiles[slot] = st
+        elif "GatheringStormCard" in tile.effect_ids:
+            # Handled in _acquire_board_tile after removal/spawn; if invoked via draft (not on board), conjure now
+            if d.board.index_of(tile) == -1 and not self._is_dungeon_completed():
+                deck_ne = len(d.dungeon_deck) > 0
+                d.dungeon_deck.append(self._make_tile("Zap"))
+                self._shuffle_deck(keep_first_card=True)
+                if deck_ne:
+                    d.dungeon_deck.append(self._make_tile("GatheringStorm"))
+                    self._shuffle_deck(keep_first_card=True)
+        if trigger_other:
+            self._common_on_tile_acquired(tile, is_instant=True)
 
     def _common_on_tile_acquired(self, tile: Tile, is_instant: bool) -> None:
         assert self.dungeon is not None
         d = self.dungeon
+        # Track acquired abilities for AncientTome (GlobalStatListener.AcquiredTileList)
+        if tile.is_ability:
+            d.acquired_ability_ids.append(tile.id)
+
         # CaptainsCutlass: +1 gold per monster in same row or column
         if "CaptainsCutlass" in tile.effect_ids:
             pos = d.board.index_of(tile)
@@ -1989,6 +2440,39 @@ class KrumitSimulator:
                 cnt = len(row_m) + len(col_m)
                 if cnt > 0:
                     self._add_gold(cnt)
+
+        # Greybeard OnThisTileAcquired board hooks (tile is still on board!)
+        if "FirestarterStaff" in tile.effect_ids:
+            pos = d.board.index_of(tile)
+            if pos != -1:
+                for adj in d.board.adjacent_tiles(pos):
+                    if adj is not None and adj.is_monster:
+                        apply_buff_to_unit(self, adj, create_buff("Burn", 1))
+        if "ApprenticeCap" in tile.effect_ids:
+            pos = d.board.index_of(tile)
+            if pos != -1:
+                for adj in d.board.adjacent_tiles(pos):
+                    if adj is not None and adj.is_ability and adj.is_replaceable and not adj.is_curse:
+                        adj.cost = 2
+        if "SnowParka" in tile.effect_ids:
+            pos = d.board.index_of(tile)
+            if pos != -1:
+                seen_ids = set()
+                for t_cr in d.board.tiles_in_column(tile) + d.board.tiles_in_row(tile):
+                    if t_cr is not tile and t_cr.is_monster and id(t_cr) not in seen_ids:
+                        seen_ids.add(id(t_cr))
+                        apply_buff_to_unit(self, t_cr, create_buff("Frozen", 0))
+        if "MageHat" in tile.effect_ids:
+            pos = d.board.index_of(tile)
+            if pos != -1:
+                for rt in list(d.board.tiles_in_row(tile)):
+                    if rt.is_ability:
+                        copy_t = rt.clone(self._next_guid())
+                        copy_t.is_spawned = False
+                        copy_t.can_use = True
+                        copy_t.recharge_progress = 0
+                        d.dungeon_deck.append(copy_t)
+                        self._shuffle_deck(keep_first_card=True)
 
         # Bonus health & gold on acquire
         hp_delta = bonus_health_on_acquire(tile, self)
@@ -2010,7 +2494,7 @@ class KrumitSimulator:
                             if adj is not None and adj.is_monster and not adj.is_finished:
                                 self._deal_damage_to_monster(adj, None, 2, is_piercing=True, damage_type="Electric")
 
-        # Belt listeners: BattlewornGauntlets, BattleSong
+        # Belt listeners: BattlewornGauntlets, BattleSong, MageRobes, PipeStaff, Disintegrate
         for bt in list(d.belt.non_null_tiles()):
             if bt is tile:
                 continue
@@ -2021,10 +2505,27 @@ class KrumitSimulator:
                 if bt.recharge_progress >= 2:
                     bt.can_use = True
                     bt.recharge_progress = 0
+            if "MageRobes" in bt.effect_ids and tile.is_ability and tile.is_replaceable:
+                bt.bonus_block += 1
+            if "PipeStaff" in bt.effect_ids and tile.is_ability:
+                bt.durability.update(1)
+            if "Disintegrate" in bt.effect_ids and tile.is_ability and tile.is_replaceable:
+                bt.recharge_progress += 1
+                if bt.recharge_progress >= 3 and not bt.can_use:
+                    bt.can_use = True
+                    bt.recharge_progress = 0
 
-        # Perks on acquire: StreetRat, Brewer, Poet, Blessed
+        # Perks on acquire: Arcanist, StreetRat, Brewer, Poet, Blessed
         for perk in d.hero.perks:
-            if perk.id == "StreetRat":
+            if perk.id == "Arcanist":
+                if tile.is_ability and not tile.is_curse and tile.is_replaceable:
+                    for col_t in d.board.tiles_in_column(tile):
+                        if col_t.is_monster and col_t.hp.current > 0:
+                            self._apply_direct_damage(
+                                col_t, 1, is_piercing=True, damage_type="Electric", bypass_modify=True
+                            )
+                            break
+            elif perk.id == "StreetRat":
                 if not tile.is_spawned and tile.tile_type != "Minion" and tile.id not in ("Tombstone", "RoyalTombstone"):
                     perk.street_rat_acquired = True
             elif perk.id == "Brewer":
@@ -2147,8 +2648,17 @@ class KrumitSimulator:
 
         board_slot = self._pending_replace_board_slot
         self._pending_replace_board_slot = None
+        pending_tile = self._pending_replace_tile
+        self._pending_replace_tile = None
         if board_slot is not None and d.board.tiles[board_slot] is not None:
             self._acquire_board_tile(d.board.tiles[board_slot])
+        elif pending_tile is not None:
+            slot = d.belt.find_first_empty_slot()
+            if slot != -1:
+                d.belt.tiles[slot] = pending_tile
+                self._on_tile_acquired_in_belt(pending_tile)
+            if self.dungeon is not None and self.phase not in ("RunOverDefeat", "RunOverVictory", "DungeonCompleteBanner"):
+                self.phase = "ActiveBattle" if d.battle is not None else "ActiveDungeonBoard"
         elif self.dungeon is not None and self.phase not in ("RunOverDefeat", "RunOverVictory", "DungeonCompleteBanner"):
             self.phase = "ActiveDungeonBoard"
 
@@ -2347,9 +2857,12 @@ class KrumitSimulator:
                 self._replace_belt_tile(action["slot"])
             elif atype == "cancel_replace":
                 self._pending_replace_board_slot = None
+                self._pending_replace_tile = None
                 if self.dungeon is not None:
                     self.dungeon.board.selected_slot = None
-                self.phase = "ActiveDungeonBoard"
+                    self.phase = "ActiveBattle" if self.dungeon.battle is not None else "ActiveDungeonBoard"
+                else:
+                    self.phase = "ActiveDungeonBoard"
         elif p == "BoardTargeting":
             d = self.dungeon
             assert d is not None
@@ -2419,13 +2932,27 @@ class KrumitSimulator:
             if atype == "pick_draft" and self.dungeon is not None:
                 chosen = self.meta.draft_items[action["index"]].clone(self._next_guid())
                 chosen.is_drafted = True
-                slot = self.dungeon.belt.find_first_empty_slot()
-                if slot != -1:
-                    self.dungeon.belt.tiles[slot] = chosen
-                    self._on_tile_acquired_in_belt(chosen)
-            self.meta.draft_items = []
-            if self.dungeon is not None:
-                self.phase = "ActiveBattle" if self.dungeon.battle is not None else "ActiveDungeonBoard"
+                if chosen.skip_inventory:
+                    self._acquire_instant_tile(chosen, trigger_other=False)
+                    self.meta.draft_items = []
+                    if self.dungeon is not None and self.phase not in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner"):
+                        self.phase = "ActiveBattle" if self.dungeon.battle is not None else "ActiveDungeonBoard"
+                else:
+                    slot = self.dungeon.belt.find_first_empty_slot()
+                    if slot != -1:
+                        self.dungeon.belt.tiles[slot] = chosen
+                        self._on_tile_acquired_in_belt(chosen)
+                        self.meta.draft_items = []
+                        if self.dungeon is not None and self.phase not in ("RunOverVictory", "RunOverDefeat", "DungeonCompleteBanner"):
+                            self.phase = "ActiveBattle" if self.dungeon.battle is not None else "ActiveDungeonBoard"
+                    else:
+                        self.meta.draft_items = []
+                        self._pending_replace_tile = chosen
+                        self.phase = "ReplaceBeltTile"
+            else:
+                self.meta.draft_items = []
+                if self.dungeon is not None:
+                    self.phase = "ActiveBattle" if self.dungeon.battle is not None else "ActiveDungeonBoard"
         elif p == "PerkSelection":
             if atype == "pick_perk":
                 idx = action["index"]

@@ -958,6 +958,54 @@ def test_stage3_upgrades() -> None:
     )
 
 
+def test_mage_rl_pipeline(n_episodes: int = 10) -> None:
+    """Verify Greybeard (mage) works end-to-end across KrumitRLEnv, SyncVecEnv, and KrumitEntityNet."""
+    from rl.vec_env import SyncKrumitVecEnv
+
+    rng = np.random.default_rng(777)
+    env = KrumitRLEnv(hero_class="mage", hero_level=5, prestige_level=9)
+    total_steps = 0
+    for ep in range(n_episodes):
+        obs = env.reset(seed=5000 + ep)
+        assert env.sim.meta is not None and env.sim.meta.hero_class == "mage"
+        for _ in range(200):
+            mask = obs["action_mask"]
+            legal = np.flatnonzero(mask)
+            assert legal.size > 0, f"Empty legal mask for mage at phase={env.sim.phase}"
+            a = int(rng.choice(legal))
+            obs, r, term, trunc, _ = env.step(a)
+            assert np.isfinite(r)
+            total_steps += 1
+            if term or trunc:
+                break
+    assert total_steps >= 50
+
+    # SyncVecEnv + model forward/backward check on mage batch
+    from rl.vocab import get_default_vocab
+    vec = SyncKrumitVecEnv(num_envs=2, hero_class="mage", hero_level=5, prestige_level=9, base_seed=123)
+    batch_obs = vec.reset()
+    vocab = get_default_vocab()
+    model = KrumitEntityNet(
+        tile_vocab_size=vocab.TILE_VOCAB_SIZE,
+        perk_vocab_size=vocab.PERK_VOCAB_SIZE,
+        dungeon_vocab_size=vocab.DUNGEON_VOCAB_SIZE,
+        d_model=64,
+        n_layers=1,
+        n_heads=4,
+    )
+    tensors = {k: torch.from_numpy(v) for k, v in batch_obs.items()}
+    actions, logp, ent, vals = model.get_action_and_value(tensors)
+    loss = -(logp.mean() + 0.01 * ent.mean()) + 0.5 * vals.pow(2).mean()
+    loss.backward()
+    for p in model.parameters():
+        if p.grad is not None:
+            assert torch.isfinite(p.grad).all()
+    next_obs, rews, terms, truncs, _ = vec.step(actions.numpy())
+    assert next_obs["action_mask"].shape == (2, NUM_ACTIONS)
+    vec.close()
+    print(f"[MAGE RL PASS] {n_episodes} episodes ({total_steps} steps) + SyncVecEnv + backward OK")
+
+
 if __name__ == "__main__":
     test_env_episodes(20)
     test_decode_and_phases()
@@ -965,6 +1013,7 @@ if __name__ == "__main__":
     test_battle_calc_projections()
     test_v9_stage2_upgrades()
     test_stage3_upgrades()
+    test_mage_rl_pipeline(10)
     test_model_device("cpu", batch_size=32)
     if _mps_linear_supported():
         test_model_device("mps", batch_size=32)

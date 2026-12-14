@@ -376,6 +376,7 @@ namespace KrumitBridge
                 }
                 foreach (var eff in tile.EffectsReadOnly.ToList())
                 {
+                    eff.OnPreGravity();
                     eff.OnGravityFinished();
                 }
             }

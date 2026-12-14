@@ -276,6 +276,7 @@ class KrumitClient:
 def launch_headless_game(
     log_path: str | os.PathLike[str] = "logs/krumit_headless.log",
     game_dir: str | os.PathLike[str] = DEFAULT_GAME_DIR,
+    mute: bool = True,
 ) -> Iterator[subprocess.Popen[bytes]]:
     """Launch Krumit's Tale headless with BepInEx and clean up its process group on exit."""
     abs_log_path = Path(log_path).resolve()
@@ -284,6 +285,8 @@ def launch_headless_game(
 
     env = os.environ.copy()
     env["SteamAppId"] = "1073320"
+    if mute:
+        env["KRUMIT_MUTE"] = "1"
 
     cmd = [
         "./run_bepinex.sh",

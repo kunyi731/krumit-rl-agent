@@ -126,9 +126,14 @@ def _exit_worker_fn(task: dict[str, Any]) -> dict[str, Any]:
     clears_only = bool(task.get("clears_only", False))
     worker_seed = int(task["seed"])
 
+    hero_class = str(task.get("hero_class", "warrior"))
+    hero_level = int(task.get("hero_level", 5))
+    prestige_level = int(task.get("prestige_level", 9))
+
     env = KrumitRLEnv(
-        hero_level=5,
-        prestige_level=9,
+        hero_class=hero_class,
+        hero_level=hero_level,
+        prestige_level=prestige_level,
         max_steps=2000,
         catalog=catalog,
         vocab=vocab,
@@ -261,6 +266,9 @@ def collect_exit_batch(
     boss_dmg_shaping_coef: float = 0.40,
     clears_only: bool = False,
     seed: int = 0,
+    hero_class: str = "warrior",
+    hero_level: int = 5,
+    prestige_level: int = 9,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Run parallel CPU IS-MCTS rollouts from live FDR/Boss-FDR snapshots."""
     t0 = time.perf_counter()
@@ -293,6 +301,9 @@ def collect_exit_batch(
             "boss_dmg_shaping_coef": boss_dmg_shaping_coef,
             "clears_only": clears_only,
             "seed": seed + w * 10_007,
+            "hero_class": hero_class,
+            "hero_level": hero_level,
+            "prestige_level": prestige_level,
         }
         for w, shard in enumerate(shards)
         if shard

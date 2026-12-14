@@ -84,6 +84,55 @@ def create_buff(buff_id: str, level: int = 0, **kwargs: Any) -> Buff:
     return Buff(buff_id, buff_id, level=level)
 
 
+def get_burn_bonus(sim: KrumitSimulator) -> int:
+    """Exact port of Effect.BurnBonus(provider) — Anarchist adds +1 Burn stack."""
+    d = sim.dungeon
+    if d is None:
+        return 0
+    total = 0
+    for perk in d.hero.perks:
+        if perk.id == "Anarchist":
+            total += 1
+    return total
+
+
+def _notify_buff_applied_to_unit(sim: KrumitSimulator, unit: Any, buff: Buff) -> None:
+    """Port of Effect.NotifyBurned + Monster.ApplyBuff -> Effect.NotifyBuffAppliedToMonsterAction."""
+    d = sim.dungeon
+    if d is None:
+        return
+    # Effect.NotifyBurned(unit): fires on BOTH Board and Belt tiles (RedbeardsGlove / PyroGloves)
+    if buff.id == "Burn":
+        for bt in d.board.non_null_tiles():
+            if "RedbeardsGlove" in bt.effect_ids:
+                bt.bonus_attack += 1
+        for bt in d.belt.non_null_tiles():
+            if "RedbeardsGlove" in bt.effect_ids:
+                bt.bonus_attack += 1
+
+    # Monster.ApplyBuff -> Effect.NotifyBuffAppliedToMonsterAction(monster, buff):
+    # fires on Belt tiles + Hero Perks (NOT board tiles), even when re-applying non-stackable Frozen
+    is_monster = isinstance(unit, Tile) and unit.is_monster
+    if not is_monster:
+        return
+
+    if buff.id == "Burn":
+        for bt in d.belt.non_null_tiles():
+            if "Warmblooded" in bt.effect_ids and not bt.can_use:
+                bt.can_use = True
+    elif buff.id == "Frozen":
+        for bt in d.belt.non_null_tiles():
+            if "IcicleDagger" in bt.effect_ids:
+                bt.durability.update(1)
+
+    if buff.id in ("Burn", "Frozen"):
+        for perk in d.hero.perks:
+            if perk.id == "Battlemage":
+                for row_t in d.board.tiles_in_row(unit):
+                    if row_t is not unit and row_t.is_melee_weapon:
+                        row_t.cost_reduction += 2
+
+
 def apply_buff_to_unit(sim: KrumitSimulator, unit: Any, buff: Buff) -> None:
     """Exact port of UnitDelegate.ApplyBuff + Monster/Hero overrides."""
     is_monster = isinstance(unit, Tile) and unit.is_monster
@@ -96,6 +145,9 @@ def apply_buff_to_unit(sim: KrumitSimulator, unit: Any, buff: Buff) -> None:
         sync_monster_current_attack(sim, unit)
         return
 
+    if buff.id == "Burn":
+        buff.level_bonus = get_burn_bonus(sim)
+
     if buff.id in unit.buffs:
         existing = unit.buffs[buff.id]
         if existing.is_stackable:
@@ -105,7 +157,7 @@ def apply_buff_to_unit(sim: KrumitSimulator, unit: Any, buff: Buff) -> None:
                 existing.level += buff.level + buff.level_bonus + 1
     else:
         if buff.id == "Burn":
-            buff.level += 0  # BurnBonus is 0 for Bruno (mage effects only)
+            buff.level += buff.level_bonus
         unit.buffs[buff.id] = buff
         # Attach side effects
         if buff.id == "Disarm" and not is_monster:
@@ -121,6 +173,8 @@ def apply_buff_to_unit(sim: KrumitSimulator, unit: Any, buff: Buff) -> None:
             if not buff.has_been_attached:
                 buff.has_been_attached = True
                 unit.is_corrupted_death_replace = True
+
+    _notify_buff_applied_to_unit(sim, unit, buff)
 
 
 def remove_buff_from_unit(sim: KrumitSimulator, unit: Any, buff_id: str) -> None:
@@ -654,6 +708,206 @@ def _create_card(tile_id: str, catalog: Catalog, guid: str) -> Tile:
         t.health_bonus_on_acquire = -2
         t.effect_ids.append("CurseOfGreed")
 
+    # ---- Greybeard (Mage) Cards ----
+    elif tile_id == "MageRobes":
+        t.base_block = 0
+        t.effect_ids.append("MageRobes")
+    elif tile_id == "Scorch":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("Scorch")
+    elif tile_id == "Icebolt":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("Icebolt")
+    elif tile_id == "Fireball":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("Fireball")
+    elif tile_id == "Char":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("Char")
+    elif tile_id == "Meditate":
+        t.skip_inventory = True
+        t.effect_ids.append("Meditate")
+    elif tile_id == "TomeOfElementalMagic":
+        t.requires_confirmation = True
+        t.draft_filter = "AbilitiesCostLt3"
+        t.effect_ids.append("DraftCard")
+    elif tile_id == "FirestarterStaff":
+        t.base_damage = 3
+        t.effect_ids.append("FirestarterStaff")
+    elif tile_id == "Snowball":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("Snowball")
+    elif tile_id == "GustOfWind":
+        t.requires_target = True
+        t.target_filter = "TilesNotInTopRow"
+        t.cant_use_in_battle = True
+        t.recharge_max = 2
+        t.recharge_mode = "tiles"
+        t.effect_ids.append("GustOfWind")
+    elif tile_id == "OracleRod":
+        t.base_damage = 5
+        t.effect_ids.append("OracleRod")
+    elif tile_id == "SnowPiercer":
+        t.base_damage = 3
+        t.effect_ids.append("SnowPiercer")
+    elif tile_id == "PipeStaff":
+        t.base_damage = 4
+        t.effect_ids.append("PipeStaff")
+    elif tile_id == "ApprenticeCap":
+        t.base_block = 2
+        t.effect_ids.append("ApprenticeCap")
+    elif tile_id == "ChillStaff":
+        t.base_damage = 5
+        t.effect_ids.append("ChillStaff")
+    elif tile_id == "Zap":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("Zap")
+    elif tile_id == "Pyroclasm":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("Pyroclasm")
+    elif tile_id == "MysticDagger":
+        t.base_damage = 0
+        t.effect_ids.append("MysticDagger")
+    elif tile_id == "IcePick":
+        t.base_damage = 1
+        t.effect_ids.append("IcePick")
+    elif tile_id == "MageHat":
+        t.base_block = 1
+        t.effect_ids.append("MageHat")
+    elif tile_id == "Shatter":
+        t.base_damage = 3
+        t.requires_weapon = True
+        t.activate_in_battle_only = True
+        t.can_use_out_of_battle = False
+        t.recharge_max = 2
+        t.recharge_mode = "rounds"
+        t.effect_ids.append("Shatter")
+    elif tile_id == "LuckyAce":
+        t.skip_inventory = True
+        t.effect_ids.append("LuckyAce")
+    elif tile_id == "Incinerate":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("Incinerate")
+    elif tile_id == "LightningStorm":
+        t.requires_confirmation = True
+        t.effect_ids.append("LightningStorm")
+    elif tile_id == "SnowParka":
+        t.base_block = 4
+        t.effect_ids.append("SnowParka")
+    elif tile_id == "DragonPaw":
+        t.base_damage = 3
+        t.effect_ids.append("DragonPaw")
+    elif tile_id == "SurgingFlame":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("SurgingFlame")
+    elif tile_id == "FrostTrap":
+        t.is_trap = True
+        t.skip_inventory = True
+        t.is_acquireable = True
+        t.is_armed = False
+        t.durability = Stat(1)
+        t.durability.set(0)
+        t.effect_ids.append("FrostTrap")
+    elif tile_id == "RedbeardsGlove":
+        t.base_damage = 2
+        t.effect_ids.append("RedbeardsGlove")
+    elif tile_id == "Snowshoes":
+        t.base_block = 4
+        t.effect_ids.append("Snowshoes")
+    elif tile_id == "Blizzard":
+        t.requires_confirmation = True
+        t.effect_ids.append("Blizzard")
+    elif tile_id == "AncientTome":
+        t.requires_confirmation = True
+        t.draft_filter = "AncientTome"
+        t.effect_ids.append("AncientTome")
+    elif tile_id == "Jumpstart":
+        t.skip_inventory = True
+        t.effect_ids.append("Jumpstart")
+    elif tile_id == "Disintegrate":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.recharge_max = 3
+        t.recharge_mode = "abilities"
+        t.disintegrate_damage = 2
+        t.effect_ids.append("Disintegrate")
+    elif tile_id == "SpellbenderBracers":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("SpellbenderBracers")
+    elif tile_id == "ArchmagisAmulet":
+        t.requires_target = True
+        t.target_filter = "AllAbilitiesRaw"
+        t.effect_ids.append("ArchmagisAmulet")
+    elif tile_id == "BottledLightning":
+        t.skip_inventory = True
+        t.effect_ids.append("BottledLightning")
+    elif tile_id == "GatheringStorm":
+        t.skip_inventory = True
+        t.effect_ids.append("GatheringStormCard")
+    elif tile_id == "Teleport":
+        t.requires_confirmation = True
+        t.heal_amount = 4
+        t.effect_ids.append("Teleport")
+    elif tile_id == "FrostbiteCharm":
+        t.requires_target = True
+        t.target_filter = "FrozenNonBossMonsters"
+        t.effect_ids.append("FrostbiteCharm")
+    elif tile_id == "ElementalDestruction":
+        t.requires_confirmation = True
+        t.effect_ids.append("ElementalDestruction")
+    elif tile_id == "LightningStrike":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("LightningStrike")
+    elif tile_id == "LeechMana":
+        t.requires_target = True
+        t.target_filter = "AllMonsters"
+        t.effect_ids.append("LeechMana")
+    elif tile_id == "ExplosiveRunes":
+        t.requires_target = True
+        t.target_filter = "AllAbilities"
+        t.effect_ids.append("ExplosiveRunes")
+    elif tile_id == "IcicleDagger":
+        t.base_damage = 2
+        t.effect_ids.append("IcicleDagger")
+    elif tile_id == "IceArmor":
+        t.base_block = 6
+        t.recharge_max = 6
+        t.recharge_mode = "tiles"
+        t.effect_ids.append("IceArmor")
+    elif tile_id == "WitchesBroom":
+        t.requires_target = True
+        t.target_filter = "AllAbilities"
+        t.effect_ids.append("WitchesBroom")
+    elif tile_id == "MysticEyepatch":
+        t.base_block = 2
+        t.effect_ids.append("MysticEyepatch")
+    elif tile_id == "Warmblooded":
+        t.requires_confirmation = True
+        t.heal_amount = 2
+        t.recharge_mode = "burn"
+        t.effect_ids.append("Warmblooded")
+    elif tile_id == "RubyRing":
+        t.requires_target = True
+        t.target_filter = "BurningMonsters"
+        t.effect_ids.append("RubyRing")
+    elif tile_id == "Blastwave":
+        t.requires_confirmation = True
+        t.effect_ids.append("Blastwave")
+    elif tile_id == "JeweledSlippers":
+        t.requires_confirmation = True
+        t.effect_ids.append("JeweledSlippers")
+
     return t
 
 
@@ -724,6 +978,17 @@ def _apply_tile_modify_cost(source: Tile, target: Tile, cost: int, d: DungeonSta
         cost += 1
     if "CurseOfGreed" in source.effect_ids and not target.is_curse:
         cost += 1
+    if "OracleRod" in source.effect_ids and source is target:
+        cnt = sum(1 for m in d.board.all_monsters() if ("Burn" in m.buffs or "Frozen" in m.buffs))
+        cost = max(0, cost - cnt)
+    if "Snowshoes" in source.effect_ids and source is target and d.are_initial_tasks_completed:
+        seen_ids = set()
+        cnt = 0
+        for t in d.board.tiles_in_column(source) + d.board.tiles_in_row(source):
+            if t is not source and t.is_monster and "Frozen" in t.buffs and id(t) not in seen_ids:
+                seen_ids.add(id(t))
+                cnt += 1
+        cost -= cnt
     return cost
 
 
@@ -766,6 +1031,26 @@ def get_tile_damage_amount(tile: Tile, sim: KrumitSimulator) -> int:
         dmg = 2 + tile.bonus_attack
     elif "RageAbility" in tile.effect_ids:
         dmg = (3 if tile.can_use else 0) + tile.bonus_attack
+    elif "MysticDagger" in tile.effect_ids:
+        dmg = (len(d.board.all_abilities()) if d is not None else 0) + tile.bonus_attack
+    elif "IcePick" in tile.effect_ids:
+        bonus = 0
+        if d is not None and d.battle is not None:
+            m = d.board.tiles[d.battle.monster_slot]
+            if m is not None and "Frozen" in m.buffs:
+                bonus = 4
+        dmg = 1 + bonus + tile.bonus_attack
+    elif "DragonPaw" in tile.effect_ids:
+        bonus = 0
+        if d is not None and d.battle is not None:
+            m = d.board.tiles[d.battle.monster_slot]
+            if m is not None and "Burn" in m.buffs:
+                bonus = m.buffs["Burn"].level + 1
+        dmg = 3 + bonus + tile.bonus_attack
+    elif "Shatter" in tile.effect_ids:
+        if d is not None and not _is_tile_condition_met(tile, d):
+            return 0
+        return 3 + tile.bonus_attack
     else:
         dmg = tile.base_damage + tile.bonus_attack
 
@@ -901,7 +1186,13 @@ def has_hero_piercing(sim: KrumitSimulator) -> bool:
     d = sim.dungeon
     if d is None:
         return False
-    return any(t.is_piercing for t in d.belt.active_tiles())
+    m = d.board.tiles[d.battle.monster_slot] if d.battle is not None else None
+    for t in d.belt.active_tiles():
+        if t.is_piercing:
+            return True
+        if "SnowPiercer" in t.effect_ids and m is not None and "Frozen" in m.buffs:
+            return True
+    return False
 
 
 def is_hero_quick(sim: KrumitSimulator) -> bool:
@@ -981,6 +1272,16 @@ def get_valid_targets(source: Tile, sim: KrumitSimulator) -> List[Tile]:
         return []
     if tf == "AbilitiesWithCost":
         return [t for t in d.board.all_abilities() if get_adjusted_gold_cost(t, sim) > 0]
+    if tf == "TilesNotInTopRow":
+        return [t for t in d.board.tiles[3:9] if t is not None]
+    if tf == "AllAbilities":
+        return [t for t in d.board.all_abilities() if can_tile_be_targeted(t, d)]
+    if tf == "AllAbilitiesRaw":
+        return [t for t in d.board.all_abilities()]
+    if tf == "FrozenNonBossMonsters":
+        return [t for t in d.board.all_monsters() if (not t.is_boss) and ("Frozen" in t.buffs)]
+    if tf == "BurningMonsters":
+        return [t for t in d.board.all_monsters() if "Burn" in t.buffs]
     return []
 
 
@@ -1062,6 +1363,21 @@ def can_activate_belt_tile(tile: Tile, sim: KrumitSimulator) -> bool:
             return False
     if "BattleSong" in tile.effect_ids:
         if len(d.board.all_weapons()) == 0:
+            return False
+    if "Shatter" in tile.effect_ids:
+        if d.battle is None:
+            return False
+        m = d.board.tiles[d.battle.monster_slot]
+        if m is None or "Frozen" not in m.buffs:
+            return False
+    if "LightningStorm" in tile.effect_ids or "Blizzard" in tile.effect_ids or "ElementalDestruction" in tile.effect_ids:
+        if len(d.board.all_monsters()) == 0:
+            return False
+    if "Blastwave" in tile.effect_ids:
+        if not any(bt is not None and bt.is_monster for bt in d.board.bottom_row()):
+            return False
+    if "AncientTome" in tile.effect_ids:
+        if len(d.acquired_ability_ids) == 0:
             return False
     if tile.requires_target:
         targets = get_valid_targets(tile, sim)

@@ -28,10 +28,17 @@ namespace KrumitBridge
         private volatile bool _running;
         private readonly ConcurrentQueue<Action> _mainThreadQueue = new ConcurrentQueue<Action>();
         private float _targetTimeScale = 1f;
+        private bool _muteAudio;
+        private float _lastMuteApplyUnscaled = -999f;
 
         private void Awake()
         {
-            Logger.LogInfo($"{PluginName} {PluginVersion} Awake! Starting local bridge on 127.0.0.1:{Port}");
+            _muteAudio = string.Equals(Environment.GetEnvironmentVariable("KRUMIT_MUTE"), "1", StringComparison.OrdinalIgnoreCase);
+            if (_muteAudio)
+            {
+                ApplyMuteState(true);
+            }
+            Logger.LogInfo($"{PluginName} {PluginVersion} Awake! Starting local bridge on 127.0.0.1:{Port} (mute={_muteAudio})");
             _running = true;
             _serverThread = new Thread(ServerLoop) { IsBackground = true };
             _serverThread.Start();
@@ -52,6 +59,30 @@ namespace KrumitBridge
             }
 
             MaintainTargetTimeScale();
+            if (_muteAudio && (Time.unscaledTime - _lastMuteApplyUnscaled) >= 0.5f)
+            {
+                _lastMuteApplyUnscaled = Time.unscaledTime;
+                ApplyMuteState(true);
+            }
+        }
+
+        private static void ApplyMuteState(bool mute)
+        {
+            try
+            {
+                FMODUnity.RuntimeManager.GetBus("bus:/").setMute(mute);
+            }
+            catch { }
+            try
+            {
+                if (mute)
+                {
+                    FMODUnity.RuntimeManager.GetVCA(Sounds.MUSIC_VCA).setVolume(0f);
+                    FMODUnity.RuntimeManager.GetVCA(Sounds.SFX_VCA).setVolume(0f);
+                    FMODUnity.RuntimeManager.GetVCA(Sounds.VO_VCA).setVolume(0f);
+                }
+            }
+            catch { }
         }
 
         private void MaintainTargetTimeScale()
@@ -289,6 +320,19 @@ namespace KrumitBridge
 
             if (method == "POST" && path == "/speed")
             {
+                try
+                {
+                    if (!string.IsNullOrWhiteSpace(body))
+                    {
+                        var req = Newtonsoft.Json.Linq.JObject.Parse(body);
+                        if (req.TryGetValue("mute", out var muteTok) && muteTok.Type == Newtonsoft.Json.Linq.JTokenType.Boolean)
+                        {
+                            _muteAudio = (bool)muteTok;
+                            ApplyMuteState(_muteAudio);
+                        }
+                    }
+                }
+                catch { }
                 return ActionDispatcher.SetSpeed(body, ref _targetTimeScale);
             }
 

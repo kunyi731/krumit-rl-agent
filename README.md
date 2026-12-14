@@ -1,6 +1,6 @@
 # Krumit RL Agent (`krumit-rl-agent`)
 
-An end-to-end reinforcement learning system, **100%-parity Python simulator**, **Unity BepInEx live-game bridge**, and **IS-MCTS player** for *Meteorfall: Krumit's Tale* (Bruno, Level 5, Prestige 1–9).
+An end-to-end reinforcement learning system, **100%-parity Python simulator** (Bruno `warrior` + Greybeard `mage`), **Unity BepInEx live-game bridge** (auto-muted), and **IS-MCTS player** for *Meteorfall: Krumit's Tale* (Hero Level 5, Prestige 0–9).
 
 > **Interactive Strategy Guide:** Open [`guides/bruno_p9_strategy_guide.html`](guides/bruno_p9_strategy_guide.html) in any browser for the full 400-seed empirical Prestige 9 Bruno Codex (sortable card pick rates, perk tiers, curse removal order, economy checkpoints, and boss counters).
 
@@ -8,7 +8,10 @@ An end-to-end reinforcement learning system, **100%-parity Python simulator**, *
 
 ## Highlights & Verified Benchmarks
 
-- **Exact Unity Simulator Parity:** `2,670 / 2,670` (`100.00%`) step-by-step state parity against live Unity game replays at `~14,000` steps/sec (`tests/test_replay_parity.py`).
+- **Exact Unity Simulator Parity:**
+  - **Bruno (`warrior`):** `2,670 / 2,670` (`100.00%`) step-by-step state parity against live Unity game replays at `~13,500–14,000` steps/sec (`tests/test_replay_parity.py`).
+  - **Greybeard (`mage`):** All **53 mage cards**, **5 mage perks** (`Arcanist`, `Anarchist`, `Battlemage`, `Elementalist`, `Magician`), traps (`FrostTrap`), deterministic `Teleport`/`JeweledSlippers`, `PushUp`, Burn/Freeze/Draft mechanics verified at **`31 / 31` (`100.0%`)** live Unity oracle scenarios + **`127 / 127` (`100.00%`)** live full-run P0/P9 parity (`tests/test_mage_oracle_parity.py`, offline suite `tests/test_mage_sim.py`).
+- **Auto-Muted Live Bridge:** `KrumitBridge` automatically mutes FMOD game audio (`KRUMIT_MUTE=1`, default in `launch_headless_game` / `rl/play_live.py`) without altering `save0.json` volume preferences (`--unmute` to disable).
 - **Pretrained Champion Weights Included:** [`models/bruno_l5_p9_v10.pt`](models/bruno_l5_p9_v10.pt) (15M-step Entity-Attention Transformer trained with Masked PPO + Failure-Driven Restarts + Self-Imitation Learning + 32-sim IS-MCTS Expert Iteration + KL reference anchoring).
 - **Real-Game Verified:** Beat **Prestige 1 through Prestige 5** legitimately in the live *Meteorfall: Krumit's Tale* Unity client via `KrumitBridge` + IS-MCTS.
 
@@ -59,6 +62,7 @@ pip install -r requirements.txt
 ### 2. Verify Simulator Parity & RL Smoke Tests
 ```bash
 python -m tests.test_replay_parity
+python -m tests.test_mage_sim
 python -m rl.smoke_test
 ```
 
@@ -71,9 +75,24 @@ python -m scripts.eval_fresh_seeds --ckpt models/bruno_l5_p9_v10.pt --prestige 9
 python -m scripts.eval_fresh_seeds --ckpt models/bruno_l5_p9_v10.pt --prestige 7 --seeds 100
 ```
 
-### 4. Train a Policy from Scratch or Fine-Tune from `v10`
+### 4. Train a Policy (Bruno or Greybeard)
 ```bash
+# Train Greybeard (mage) from scratch on Prestige 9
 python -u -m rl.train_ppo \
+  --hero mage --hero-level 5 --prestige 9 \
+  --save-dir checkpoints/greybeard_l5_p9_v1 \
+  --total-steps 15000000 \
+  --num-workers 8 --envs-per-worker 8 --rollout-steps 256 --minibatch-size 1024 \
+  --d-model 192 --n-layers 3 --n-heads 6 --value-n-layers 2 --use-value-attn-pool --detach-value-trunk \
+  --num-value-bins 95 --v-min -2.0 --v-max 45.0 --hl-sigma-ratio 1.5 --unified-board \
+  --lr 3e-4 --lr-schedule cosine --critic-lr-mult 2.5 \
+  --fdr-prob 0.45 --boss-fdr-ratio 0.30 --macro-coef 0.15 --macro-gamma 0.999 \
+  --adaptive-ent --target-ent-micro 0.28 --target-ent-meso 0.55 --target-ent-macro 0.80 \
+  --sil-coef 0.08 --exit-coef 0.0
+
+# Fine-tune Bruno (warrior) from v10
+python -u -m rl.train_ppo \
+  --hero warrior \
   --save-dir checkpoints/bruno_l5_p9_custom \
   --init-from models/bruno_l5_p9_v10.pt \
   --total-steps 15000000 \
@@ -89,9 +108,10 @@ python -u -m rl.train_ppo \
 
 ### 5. Play the Real Unity Game (macOS + Steam + BepInEx)
 1. Build `bridge/KrumitBridge/KrumitBridge.csproj` (set `GameDir` if your Steam library is non-default) and copy `KrumitBridge.dll` into `<GameDir>/BepInEx/plugins/`.
-2. Run the live player (automatically backs up your save directory first):
+2. Run the live player (automatically backs up your save directory and mutes game audio by default; pass `--unmute` to enable sound):
 ```bash
 python -m rl.play_live --ckpt models/bruno_l5_p9_v10.pt --prestige 6 --mcts-sims 32 --seeds 96001
+# Greybeard checkpoints auto-detect --hero mage (or pass --hero mage explicitly)
 ```
 
 ---
@@ -118,7 +138,7 @@ Expand input projections via zero-initialized columns so `v11` starts at 100% be
 
 ### 4. Longer-Term Milestones
 - **Live-Game Prestige 6 → 9 Climb:** Run `rl/play_live.py` with `v10`/`v11` + 32-sim IS-MCTS (with live `nextTile` visibility via `KrumitBridge`) to beat Prestige 6–9 in the real Unity client.
-- **Multi-Hero Expansion:** Extend simulator rules, catalog vocabularies, and RL training beyond Bruno (`warrior`) to additional Krumit's Tale heroes.
+- **Multi-Hero Expansion:** Bruno (`warrior`) and Greybeard (`mage`) are now 100%-parity implemented and trainable via `--hero`; next heroes to implement are Varfa (`hunter`), Mischief (`rogue`), Rose (`priest`), and Muldorf (`necromancer`).
 
 ---
 

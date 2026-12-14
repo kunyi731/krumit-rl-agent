@@ -1402,6 +1402,7 @@ class KrumitRLEnv:
 
     def __init__(
         self,
+        hero_class: str = "warrior",
         hero_level: int = 5,
         prestige_level: int = 9,
         max_steps: int = 2000,
@@ -1417,6 +1418,7 @@ class KrumitRLEnv:
     ) -> None:
         self.catalog: Catalog = catalog if catalog is not None else Catalog.load()
         self.vocab: Vocab = vocab if vocab is not None else get_default_vocab()
+        self.hero_class: str = str(hero_class).strip().lower()
         self.hero_level: int = hero_level
         self.prestige_level: int = prestige_level
         self.max_steps: int = max_steps
@@ -2152,7 +2154,7 @@ class KrumitRLEnv:
         else:
             self.sim.reset(
                 seed=seed,
-                hero="warrior",
+                hero=self.hero_class,
                 hero_level=self.hero_level,
                 prestige_level=self.prestige_level,
             )

@@ -580,6 +580,7 @@ def run_live_seed(
     vocab: Any,
     seed: int,
     max_steps: int,
+    hero: str = "warrior",
     prestige: int = 9,
     hero_level: int = 5,
     finish_screens: bool = False,
@@ -589,6 +590,7 @@ def run_live_seed(
     env = KrumitRLEnv(
         catalog=catalog,
         vocab=vocab,
+        hero_class=hero,
         hero_level=hero_level,
         prestige_level=prestige,
         max_steps=max_steps,
@@ -611,12 +613,12 @@ def run_live_seed(
         else None
     )
 
-    client.new_run(hero="warrior", seed=seed, skip_map=True, prestige=prestige, hero_level=hero_level)
+    client.new_run(hero=hero, seed=seed, skip_map=True, prestige=prestige, hero_level=hero_level)
     time.sleep(0.6)
     st0 = client.get_state()
     if st0.get("phase") == "MainMenu" and not st0.get("isBusy") and not (st0.get("legalActions") or []):
         # Popping SummaryScreen from a previous run triggers GoToMainMenu(); re-issue new_run cleanly.
-        client.new_run(hero="warrior", seed=seed, skip_map=True, prestige=prestige, hero_level=hero_level)
+        client.new_run(hero=hero, seed=seed, skip_map=True, prestige=prestige, hero_level=hero_level)
     state = _auto_advance_live(client)
 
     steps = 0
@@ -1000,9 +1002,11 @@ def run_live_seed(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", default="checkpoints/bruno_l5_p9_v9_s2/best.pt")
+    ap.add_argument("--hero", default=None, choices=["warrior", "mage"], help="Hero class (auto-detected from ckpt if omitted)")
     ap.add_argument("--seeds", type=int, nargs="+", default=DEFAULT_SEEDS)
     ap.add_argument("--prestige", type=int, default=9)
     ap.add_argument("--hero-level", type=int, default=5)
+    ap.add_argument("--unmute", action="store_true", help="Do not mute game audio (muted by default)")
     ap.add_argument("--climb-from", type=int, default=None, help="Start Prestige for live climb mode (e.g. 1)")
     ap.add_argument("--climb-to", type=int, default=None, help="Target Prestige to beat in climb mode (e.g. 5)")
     ap.add_argument("--climb-seed-base", type=int, default=91000, help="Base seed for fresh climb attempts")
@@ -1016,12 +1020,16 @@ def main() -> None:
     torch.set_num_threads(4)
     catalog = Catalog.load()
     vocab = get_default_vocab()
-    model, _ = load_model(args.ckpt, device="cpu")
+    model, ckpt_meta = load_model(args.ckpt, device="cpu")
+    hero_class = args.hero or (ckpt_meta.get("args") or {}).get("hero", "warrior")
 
     backup_path = backup_save_dir()
     results = []
     try:
-        with launch_headless_game(str(REPO_ROOT / "logs" / "krumit_play_live.log")):
+        with launch_headless_game(
+            str(REPO_ROOT / "logs" / "krumit_play_live.log"),
+            mute=(not args.unmute),
+        ):
             client = KrumitClient()
             client.wait_for_server(timeout=45.0)
             client.set_speed(time_scale=args.time_scale, animation_speed=10.0, skip_tutorials=True)
@@ -1041,6 +1049,7 @@ def main() -> None:
                                 vocab,
                                 seed=seed,
                                 max_steps=args.max_steps,
+                                hero=hero_class,
                                 prestige=p_lvl,
                                 hero_level=args.hero_level,
                                 finish_screens=True,
@@ -1073,6 +1082,7 @@ def main() -> None:
                         vocab,
                         seed=seed,
                         max_steps=args.max_steps,
+                        hero=hero_class,
                         prestige=args.prestige,
                         hero_level=args.hero_level,
                         finish_screens=args.keep_save,

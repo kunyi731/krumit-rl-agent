@@ -329,6 +329,10 @@ class Tile:
         "modify_hero_healing",
         "passive_damage",
         "adjacent_passive_damage",
+        "is_armed",
+        "trap_pre_gravity_guids",
+        "disintegrate_damage",
+        "recharge_mode",
         # Monster fields (only used when tile_type == "Monster")
         "hp",
         "block",
@@ -420,6 +424,10 @@ class Tile:
         self.modify_hero_healing: int = 0
         self.passive_damage: int = 0
         self.adjacent_passive_damage: int = 0
+        self.is_armed: bool = False
+        self.trap_pre_gravity_guids: Optional[List[str]] = None
+        self.disintegrate_damage: int = 2
+        self.recharge_mode: str = ""
 
         self.hp: Stat = Stat(0)
         self.block: int = 0
@@ -539,6 +547,10 @@ class Tile:
         t.modify_hero_healing = self.modify_hero_healing
         t.passive_damage = self.passive_damage
         t.adjacent_passive_damage = self.adjacent_passive_damage
+        t.is_armed = self.is_armed
+        t.trap_pre_gravity_guids = self.trap_pre_gravity_guids[:] if self.trap_pre_gravity_guids is not None else None
+        t.disintegrate_damage = self.disintegrate_damage
+        t.recharge_mode = self.recharge_mode
 
         t.hp = self.hp.clone()
         t.block = self.block
@@ -826,6 +838,7 @@ class DungeonState:
         "exhausted_tile_ids",
         "special_effects",
         "last_selected_board_slot",
+        "acquired_ability_ids",
     )
 
     def __init__(self, hero: Hero) -> None:
@@ -843,6 +856,7 @@ class DungeonState:
         self.exhausted_tile_ids: List[str] = []
         self.special_effects: List[str] = []
         self.last_selected_board_slot: int = -1
+        self.acquired_ability_ids: List[str] = []
 
     def clone(self) -> DungeonState:
         d = DungeonState(self.hero.clone())
@@ -859,6 +873,7 @@ class DungeonState:
         d.exhausted_tile_ids = self.exhausted_tile_ids[:]
         d.special_effects = self.special_effects[:]
         d.last_selected_board_slot = self.last_selected_board_slot
+        d.acquired_ability_ids = self.acquired_ability_ids[:]
         return d
 
 

@@ -1087,6 +1087,8 @@ def _hero_static_atk_bonus_sim(
             atk += 1
         elif pid == "Giantslayer" and m.is_boss:
             atk += 2
+        elif pid == "Elementalist" and ("Burn" in m.buffs or "Frozen" in m.buffs):
+            atk += 1
         elif pid == "Sneaky":
             sneaky_avail = (not perk.sneaky_used) if sneaky_override is None else bool(sneaky_override)
             if sneaky_avail:
@@ -1396,6 +1398,8 @@ def calc_board_monster_projections_from_dict(
             hero_atk += 2
         if "Giantslayer" in perks and bool(mon.get("isBoss", False)):
             hero_atk += 2
+        if "Elementalist" in perks and ("Burn" in mb or "Frozen" in mb or bool(mon.get("isFrozen", False))):
+            hero_atk += 1
         if "Hornet" in perks and "Poison" in mb:
             hero_atk += 1
         if "Crafty" in perks and "Stunned" in mb:

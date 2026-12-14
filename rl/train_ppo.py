@@ -37,6 +37,9 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Masked PPO + Failure-Driven Restarts for Krumit's Tale (Bruno L5 P9)."
     )
+    parser.add_argument("--hero", type=str, default="warrior", choices=["warrior", "mage"])
+    parser.add_argument("--hero-level", type=int, default=5)
+    parser.add_argument("--prestige", type=int, default=9)
     parser.add_argument("--total-steps", type=int, default=2_000_000)
     parser.add_argument("--num-workers", type=int, default=6)
     parser.add_argument("--envs-per-worker", type=int, default=4)
@@ -211,6 +214,7 @@ def _run_eval_mode(
     device: torch.device,
     seeds: list[int],
     deterministic: bool,
+    hero_class: str = "warrior",
     hero_level: int = 5,
     prestige_level: int = 9,
     max_steps: int = 2000,
@@ -230,6 +234,7 @@ def _run_eval_mode(
     num_slots = min(batch_size, len(seeds))
     envs = [
         KrumitRLEnv(
+            hero_class=hero_class,
             hero_level=hero_level,
             prestige_level=prestige_level,
             max_steps=max_steps,
@@ -378,6 +383,7 @@ def evaluate_policy(
     model: KrumitEntityNet,
     device: torch.device,
     eval_seeds: int = 100,
+    hero_class: str = "warrior",
     hero_level: int = 5,
     prestige_level: int = 9,
     max_steps: int = 2000,
@@ -398,6 +404,7 @@ def evaluate_policy(
             device=device,
             seeds=seeds,
             deterministic=True,
+            hero_class=hero_class,
             hero_level=hero_level,
             prestige_level=prestige_level,
             max_steps=max_steps,
@@ -414,6 +421,7 @@ def evaluate_policy(
             device=device,
             seeds=seeds,
             deterministic=False,
+            hero_class=hero_class,
             hero_level=hero_level,
             prestige_level=prestige_level,
             max_steps=max_steps,
@@ -758,8 +766,9 @@ def train(args: argparse.Namespace) -> None:
     if args.num_workers == 0:
         vec_env: SubprocKrumitVecEnv | SyncKrumitVecEnv = SyncKrumitVecEnv(
             num_envs=max(1, args.envs_per_worker),
-            hero_level=5,
-            prestige_level=9,
+            hero_class=args.hero,
+            hero_level=args.hero_level,
+            prestige_level=args.prestige,
             max_steps=args.max_steps,
             fdr_prob=args.fdr_prob,
             base_seed=args.seed,
@@ -776,8 +785,9 @@ def train(args: argparse.Namespace) -> None:
         vec_env = SubprocKrumitVecEnv(
             num_workers=args.num_workers,
             envs_per_worker=args.envs_per_worker,
-            hero_level=5,
-            prestige_level=9,
+            hero_class=args.hero,
+            hero_level=args.hero_level,
+            prestige_level=args.prestige,
             max_steps=args.max_steps,
             fdr_prob=args.fdr_prob,
             base_seed=args.seed,
@@ -805,7 +815,7 @@ def train(args: argparse.Namespace) -> None:
     num_updates = max(1, math.ceil(args.total_steps / batch_size))
 
     print(
-        f"[Init] Bruno L5 P9 | num_envs={num_envs} | batch_size={batch_size} | "
+        f"[Init] hero={args.hero} L{args.hero_level} P{args.prestige} | num_envs={num_envs} | batch_size={batch_size} | "
         f"minibatch_size={args.minibatch_size} | rollout_device={rollout_device} | "
         f"train_device={train_device} | total_steps={args.total_steps} | "
         f"gamma={args.gamma} | gae={args.gae_lambda}/{args.val_gae_lambda} | fdr_prob={args.fdr_prob} | "
@@ -1428,6 +1438,9 @@ def train(args: argparse.Namespace) -> None:
                     boss_dmg_shaping_coef=args.boss_dmg_shaping_coef,
                     clears_only=args.exit_clears_only,
                     seed=args.seed + update * 977,
+                    hero_class=args.hero,
+                    hero_level=args.hero_level,
+                    prestige_level=args.prestige,
                 )
                 for rec in ex_records:
                     exit_buf.add_transitions(
@@ -1562,8 +1575,9 @@ def train(args: argparse.Namespace) -> None:
                     model=rollout_model,
                     device=rollout_device,
                     eval_seeds=args.eval_seeds,
-                    hero_level=5,
-                    prestige_level=9,
+                    hero_class=args.hero,
+                    hero_level=args.hero_level,
+                    prestige_level=args.prestige,
                     max_steps=args.max_steps,
                     gem_clear_reward_coef=args.gem_reward_coef,
                     kill_reward=args.kill_reward,
